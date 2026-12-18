@@ -790,20 +790,38 @@ function speak(t,emo,sp){const sid=++speakId;paused=true;if(rec){rec.onend=null;
  stopAudio();
  if(cfg.eng==='gemini'){gSpeak(sp||t,emo,sid);return}
  bSpeak(sp||t,emo,sid)}
-// Natural awaaz: Gemini TTS (Vercel function ke raste). Chali nahi to phone ki awaaz (ek time par sirf 1 awaaz).
-async function gSpeak(txt,emo,sid){setO('think');let done=false;const fb=()=>{if(done||sid!==speakId)return;done=true;stopAudio();bSpeak(txt,emo,sid)};
- try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'tts',text:txt.slice(0,300),emotion:emo,voice:(GV[cfg.gv]||GV.A)[0],vstyle:(GV[cfg.gv]||GV.A)[2]||'',apiKey:SS.get('keys',{}).gemini||'',model:cfg.mdl.tts||'',key:S.get('pk','')})}),j=await r.json();if(!r.ok)throw j;
-  if(sid!==speakId)return;
-  stopAudio();
-  au=new Audio('data:audio/wav;base64,'+j.audio);au.playbackRate=Math.min(2,Math.max(.5,cfg.rate));
-  au.onplaying=()=>{if(sid===speakId)setO('talk')};au.onended=()=>{if(!done&&sid===speakId){done=true;setO();resume()}};au.onerror=fb;await au.play()}
- catch(e){if(sid!==speakId)return;st.textContent='Natural awaaz nahi chali ('+((e&&(e.detail||e.error||e.message))||'error')+'). Phone awaaz use ho rahi hai.';fb()}}
+// Natural awaaz: server TTS (Gemini -> Sarvam) -> phone ki awaaz.
+// Speed ke liye: 2.4s timeout, turant phone awaaz par switch, aur same line ka audio cache.
+const TTS_TO=2400,TTS_X=1.12,ttsCache=new Map();
+async function gSpeak(txt,emo,sid){setO('think');let done=false;
+ const key=(GV[cfg.gv]||GV.A)[0]+'|'+emo+'|'+txt;
+ const cached=ttsCache.get(key);
+ const fb=(msg)=>{if(done||sid!==speakId)return;done=true;stopAudio();if(msg)st.textContent=msg;bSpeak(txt,emo,sid)};
+ const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+ const timer=setTimeout(()=>{if(done||sid!==speakId)return;try{ctl&&ctl.abort()}catch(e){}fb('Server awaaz slow — phone ki awaaz chalu kar di.')},TTS_TO);
+ const play=async(src)=>{if(sid!==speakId)return;stopAudio();au=new Audio(src);au.preload='auto';au.playbackRate=Math.min(2,Math.max(.5,cfg.rate*TTS_X));
+  au.onplaying=()=>{if(sid===speakId)setO('talk')};
+  au.onended=()=>{if(!done&&sid===speakId){done=true;clearTimeout(timer);setO();resume()}};
+  au.onerror=()=>{clearTimeout(timer);fb('Natural awaaz fail — phone ki awaaz.')};
+  try{await au.play()}catch(e){clearTimeout(timer);fb()}};
+ try{
+  if(cached){clearTimeout(timer);await play(cached);return}
+  const r=await fetch(API,{signal:ctl?ctl.signal:undefined,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'tts',text:txt.slice(0,300),emotion:emo,voice:(GV[cfg.gv]||GV.A)[0],vstyle:(GV[cfg.gv]||GV.A)[2]||'',apiKey:SS.get('keys',{}).gemini||'',model:cfg.mdl.tts||'',key:S.get('pk',''),lang:cfg.lang})});
+  const j=await r.json();clearTimeout(timer);
+  if(done||sid!==speakId)return;
+  if(!r.ok)throw j;
+  const src='data:audio/wav;base64,'+j.audio;
+  if(ttsCache.size>24)ttsCache.clear();ttsCache.set(key,src);
+  await play(src);
+ }catch(e){clearTimeout(timer);if(done||sid!==speakId)return;
+  const why=(e&&(e.detail||e.error||e.message))||'error';
+  fb((e&&e.name==='AbortError')?'Server awaaz slow — phone ki awaaz chalu kar di.':'Natural awaaz nahi chali ('+why+'). Phone ki awaaz use ho rahi hai.')}}
 function bSpeak(t,emo,sid){
  if(sid!==speakId)return;
  if(!window.speechSynthesis){resume();return}
  stopAudio();const u=new SpeechSynthesisUtterance(t),E=EMO[emo]||EMO.normal,pv=pickVoice();
  u.lang=cfg.lang;if(pv.v){u.voice=pv.v;u.lang=pv.v.lang}
- u.rate=Math.min(2,E.r*cfg.rate);u.pitch=Math.min(2,Math.max(.4,E.p+cfg.pitch-1.3-(cfg.vg==='male'&&pv.note?.5:0)));
+ u.rate=Math.min(2,E.r*cfg.rate*1.08);u.pitch=Math.min(2,Math.max(.4,E.p+cfg.pitch-1.3-(cfg.vg==='male'&&pv.note?.5:0)));
  const r=document.documentElement.style;E.c?r.setProperty('--oc',E.c):r.removeProperty('--oc');
  u.onstart=()=>{if(sid===speakId){clearTimeout(window.__tt);setO('talk')}};
  u.onend=()=>{if(sid===speakId){setO();resume()}};
@@ -836,9 +854,12 @@ function armIdle(){clearTimeout(idleT);if(!on||once||cfg.mode==='jarvis'||idleN>
 const A=(k,n,re,pkg,web)=>({k,n,re,pkg,web});
 const APPS=[A('youtube','YouTube',/youtube|you tube|yutub|यूट्यूब|यू ट्यूब/,'com.google.android.youtube','https://m.youtube.com'),A('instagram','Instagram',/instagram|insta|इंस्टा/,'com.instagram.android','https://www.instagram.com'),A('whatsapp','WhatsApp',/whatsapp|whats app|व्हाट्स|वाट्स|व्हॉट्स/,'com.whatsapp','https://web.whatsapp.com'),A('facebook','Facebook',/facebook|फेसबुक/,'com.facebook.katana','https://m.facebook.com'),A('telegram','Telegram',/telegram|टेलीग्राम/,'org.telegram.messenger','https://web.telegram.org'),A('spotify','Spotify',/spotify|स्पॉटिफाई|स्पोटिफाई/,'com.spotify.music','https://open.spotify.com'),A('chrome','Chrome',/chrome|क्रोम/,'com.android.chrome','https://www.google.com'),A('maps','Maps',/maps|मैप/,'com.google.android.apps.maps','https://maps.google.com'),A('gmail','Gmail',/gmail|जीमेल/,'com.google.android.gm','https://mail.google.com'),A('flipkart','Flipkart',/flipkart|फ्लिपकार्ट/,'com.flipkart.android','https://www.flipkart.com'),A('blinkit','Blinkit',/blinkit|ब्लिंकिट/,'com.grofers.customerapp','https://blinkit.com'),A('amazon','Amazon',/amazon|अमेज़न|अमज़ॉन/,'in.amazon.mShop.android.shopping','https://www.amazon.in'),A('swiggy','Swiggy',/swiggy|स्विगी/,'in.swiggy.android','https://www.swiggy.com'),A('zomato','Zomato',/zomato|ज़ोमैटो/,'com.application.zomato','https://www.zomato.com'),{k:'camera',n:'Camera',re:/camera|कैमरा/,u:'intent://#Intent;action=android.media.action.STILL_IMAGE_CAMERA;end'}];
 const appUrl=a=>a.u||'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+a.pkg+';S.browser_fallback_url='+encodeURIComponent(a.web)+';end';
+function callTarget(q){if(!/phone|call|फोन|कॉल|milao|मिलाओ/i.test(q))return null;
+ const m=q.replace(/^(please|plz|hey|prisha)[\s,]+/i,'').match(/^(.{2,40}?)\s*(?:ko|se)?\s*(?:phone|call|फोन|कॉल)/i);
+ if(!m)return null;const n=m[1].replace(/^(please|plz|hey)[\s,]+/i,'').trim();return n.length?n:null}
 function matchApp(q){const s=q.toLowerCase();if(!/khol|khul|open|chala|launch|start|खोल|ओपन|चला|चालू|लगा/.test(s))return null;return APPS.find(a=>a.re.test(s))||null}
 function openApp(ap){const u=appUrl(ap);say(ap.n+' khol rahi hoon. Na khule to neeche button dabao.','khush');
- log.append(h('a',{cls:'m lk',href:u,textContent:ap.n+' kholo ↗'}));log.scrollTop=log.scrollHeight;if(window.top===window)setTimeout(()=>{location.href=u},1600)}
+ log.append(h('a',{cls:'m lk',href:u,textContent:ap.n+' kholo ↗'}));log.scrollTop=log.scrollHeight;if(window.PrishaNative&&PrishaNative.open){setTimeout(()=>PrishaNative.open(u,ap.n),700)}else if(window.top===window)setTimeout(()=>{location.href=u},1600)}
 // ---- Model ki action: client par bhi dobara validate hota hai ----
 function runAction(a){if(!a||typeof a!=='object')return;
  if(a.type==='open_app'){const ap=APPS.find(x=>x.k===a.app);if(ap)openApp(ap)}
@@ -870,6 +891,7 @@ async function ask(q,regen){if(!q||busy)return;idleN=0;clearTimeout(idleT);if($(
   if(/video\s*(banao|bana\s*do|studio)|वीडियो\s*(बना|स्टूडियो)/i.test(q)){say('Video Studio khol rahi hoon.','khush');openSheet('video');return}
   if(/\b(skip|next|agla|dusra|doosra)\b|स्किप|अगला|दूसरा/i.test(q)&&window.__ytNext){window.__ytNext();say('Agla gaana laga rahi hoon.','khush');return}
   if(/(gaana|gana|song|music|youtube|video)\s*(band|stop|rok)|बंद करो|रोको/i.test(q)&&window.__ytStop){window.__ytStop();say('Gaana band kar diya.','normal');return}
+  const cl=callTarget(q);if(cl){if(window.PrishaNative&&PrishaNative.call){PrishaNative.call(cl);say(cl+' ko phone laga rahi hoon.','khush')}else{location.href='tel:'+encodeURIComponent(cl);say('Call app khol rahi hoon.','khush')}return}
   const yt=ytQuery(q);if(yt){openYT(yt);return}
   const ap=matchApp(q);if(ap){openApp(ap);return}}
  const key=S.get('pk',''),used=S.get('pu',0),prim=cfg.prov,own=ownKey(prim);
@@ -878,7 +900,7 @@ async function ask(q,regen){if(!q||busy)return;idleN=0;clearTimeout(idleT);if($(
  busy=true;if(!regen)hist.push({role:'user',content:q});setO('think');st.textContent='Bata rahi hoon…';
  const ty=h('div',{cls:'m'},'PRISHA type kar rahi hai…');log.append(ty);log.scrollTop=log.scrollHeight;
  const tryP=async p=>{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);try{const res=await fetch(API,{signal:ac.signal,method:'POST',headers:J,body:JSON.stringify(buildBody(hist.slice(-8),cfg.mode,p))});const r=await res.json();if(!res.ok)throw r;return r}finally{clearTimeout(to)}};
- try{let r;try{r=await tryP(prim)}catch(e){let fb=cfg.fb;if((!fb||fb==='none')&&e&&(e.error==='ai_error'||e.name==='AbortError')){fb=['groq','gemini','claude','sarvam'].find(x=>x!==prim&&(ownKey(x)||(cfg.owner&&serverProvs[x])))||'none'}if(fb&&fb!=='none'&&fb!==prim&&(cfg.owner||ownKey(fb))&&e&&(e.error==='ai_error'||e.name==='AbortError')){r=await tryP(fb);st.textContent='Fallback ('+fb+') use hua'}else throw e}
+ try{let r;try{r=await tryP(prim)}catch(e){let fb=cfg.fb;if((!fb||fb==='none')&&e&&(e.error==='ai_error'||e.name==='AbortError')){fb=['groq','gemini','claude','sarvam'].find(x=>x!==prim&&(ownKey(x)||(cfg.owner&&typeof serverProvs!=='undefined'&&serverProvs[x])))||'none'}if(fb&&fb!=='none'&&fb!==prim&&(cfg.owner||ownKey(fb))&&e&&(e.error==='ai_error'||e.name==='AbortError')){r=await tryP(fb);st.textContent='Fallback ('+fb+') use hua'}else throw e}
   ty.remove();if(!key&&!own&&!cfg.owner)S.set('pu',used+1);
   const reply=r.reply||'Samajh nahi aaya, phir se bolo.';hist.push({role:'assistant',content:reply});add(reply,false,r.emotion);speak(reply,r.emotion,r.say);runAction(r.action)}
  catch(e){ty.remove();setO();resume();const m=e&&e.error==='bad_key'?'License key galat hai.':e&&e.error==='slow_down'?'Thoda ruko, bahut tez messages ho rahe hain.':'Dikkat: '+((e&&(e.error||e.message))||'pata nahi')+(e&&e.detail?' ('+e.detail+')':'');st.textContent=m;add(m,false,false)}
@@ -932,7 +954,7 @@ const SH={
   h('button',{cls:'b',textContent:'Chat saaf karo',on:{click:()=>{clearChats();$('sheet').hidden=true}}})]}};
 function clearChats(){saved=[];S.set('chat',[]);hist=[];log.replaceChildren()}
 const PROV={claude:['Claude (Anthropic)','claude-haiku-5-5','https://console.anthropic.com/settings/keys'],gemini:['Google Gemini','gemini-3.8-flash','https://aistudio.google.com/apikey'],groq:['Groq','openai/gpt-oss-20b','https://console.groq.com/keys']};
-async function ping(){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'ping'})});return r.ok?await r.json():null}catch(e){return null}}
+async function ping(){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'ping'})});if(!r.ok)return null;const j=await r.json();if(j&&j.providers)Object.assign(serverProvs,j.providers);return j}catch(e){return null}}
 function openSheet(k){$('sb').replaceChildren(...SH[k]());$('sheet').hidden=false}
 const SCR=['splash','auth','home','voice','chat','settings','apikey','orbcolor','profile'];
 function show(v){const prev=SCR.find(x=>!$(x).hidden);SCR.forEach(x=>$(x).hidden=x!==v);$('xn').hidden=v!=='home';window.scrollTo(0,0);
@@ -942,6 +964,9 @@ function show(v){const prev=SCR.find(x=>!$(x).hidden);SCR.forEach(x=>$(x).hidden
 // ---- PRISHA v3: owner, providers, tools ----
 const OWN='/api/owner',J={'Content-Type':'application/json'};
 PROV.sarvam=['Sarvam AI','sarvam-m','https://dashboard.sarvam.ai'];
+window.addEventListener('error',function(e){try{if(e&&e.message&&/is not defined/.test(e.message)){console.warn('PRISHA error:',e.message)}var el=document.getElementById('status');if(el&&(!el.textContent||/undefined|is not defined/.test(el.textContent)))el.textContent='Kuch technical dikkat aayi — dobara try karo.'}catch(x){}});
+window.addEventListener('unhandledrejection',function(e){try{console.warn('PRISHA async error:',e&&e.reason&&e.reason.message)}catch(x){}});
+const serverProvs={};  // server par kaun-kaun se provider key set hain (ping se bharta hai)
 const ownKey=p=>p==='server'?'':(SS.get('keys',{})[p]||'');
 function buildBody(msgs,mode,p){p=p||cfg.prov;const k=ownKey(p);return{messages:msgs,key:S.get('pk',''),provider:p==='server'?'':p,apiKey:k,model:(k||cfg.owner)?(cfg.mdl[p]||''):'',mode,persona:S.get('persona','friendly'),memory:cfg.memOn?cfg.mem.slice(-20).map(m=>m.t):[]}}
 async function aiOnce(prompt){const prim=cfg.prov,k=ownKey(prim),used=S.get('pu',0);
@@ -994,6 +1019,7 @@ async function openYT(q){
  const f='https://m.youtube.com/results?search_query='+encodeURIComponent(q);
  const u='intent://www.youtube.com/results?search_query='+encodeURIComponent(q)+'#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url='+encodeURIComponent(f)+';end';
  say('YouTube par "'+q+'" laga rahi hoon, main yahin sun rahi hoon.','khush');
+ if(window.PrishaNative&&PrishaNative.open)PrishaNative.open(u,'YouTube');
  const c=$('card');
  c.replaceChildren(h('div',{cls:'gl card'},h('b',{},'▶ YouTube par dhoondh rahi hoon…'),h('p',{},q)));
  log.append(h('a',{cls:'m lk',href:u,target:'_blank',rel:'noopener',textContent:'▶ YouTube: '+q+' ↗'}));
