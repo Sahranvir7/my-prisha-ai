@@ -76,6 +76,19 @@ async function geminiTTS(key, model, voice, text, style) {
   h.writeUInt32LE(24000, 24); h.writeUInt32LE(48000, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(pcm.length, 40);
   return Buffer.concat([h, pcm]).toString('base64');
 }
+// Backup awaaz: Sarvam Bulbul — Gemini TTS fail ho to turant yahi chalti hai.
+async function sarvamTTS(key, text, lang, speaker) {
+  const r = await fetch('https://api.sarvam.ai/text-to-speech', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'api-subscription-key': key },
+    body: JSON.stringify({ text: String(text).slice(0, 500), target_language_code: lang, speaker: speaker || 'anushka', model: 'bulbul:v3' })
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = d.error || {}; throw new Error(r.status + ' ' + String(e.message || '').slice(0, 110)); }
+  const a = (d.audios || [])[0];
+  if (!a) throw new Error('sarvam se audio nahi aaya');
+  return a;
+}
 exports.handler = async (ev) => {
   if (ev.httpMethod !== 'POST') return j(405, { error: 'method' });
   if ((ev.body || '').length > 40000) return j(413, { error: 'too_big' });
@@ -112,13 +125,19 @@ exports.handler = async (ev) => {
   if (b.action === 'tts') {
     const tk = typeof b.apiKey === 'string' && /^[\w\-.]{20,200}$/.test(b.apiKey.trim()) ? b.apiKey.trim() : '';
     const gk = tk || process.env.GEMINI_API_KEY, lic = ownerNow || (!!b.key && keys.includes(b.key)), hd0 = ev.headers || {};
-    if (!gk) return j(400, { error: 'no_gemini_key', detail: 'Gemini key nahi hai (Connections mein daalo ya Vercel mein GEMINI_API_KEY)' });
+    if (!gk && !process.env.SARVAM_API_KEY) return j(400, { error: 'no_gemini_key', detail: 'Gemini key nahi hai (Connections mein daalo ya Vercel mein GEMINI_API_KEY)' });
     if (!tk && !lic) return j(402, { error: 'license_needed', detail: 'Natural awaaz ke liye license key ya apni Gemini key chahiye' });
     if (limited(hd0['x-nf-client-connection-ip'] || hd0['x-forwarded-for'] || '?', true)) return j(429, { error: 'slow_down' });
     const text = String(b.text || '').slice(0, 300).trim(); if (!text) return j(400, { error: 'bad_request' });
     const model = tk && /^[\w.\-:\/]{1,60}$/.test(String(b.model || '')) ? String(b.model) : (process.env.TTS_MODEL || 'gemini-3.1-flash-tts-preview');
-    try { return j(200, { audio: await geminiTTS(gk, model, GVOICES.includes(b.voice) ? b.voice : 'Kore', text, (b.vstyle ? String(b.vstyle).slice(0, 80) : (STYLE[b.emotion] || STYLE.normal))) }); }
-    catch (e) { return j(502, { error: 'tts_error', detail: red(e, gk) }); }
+    const sk = process.env.SARVAM_API_KEY, lang = /^[a-z]{2}-IN$/.test(String(b.lang || '')) ? String(b.lang) : 'hi-IN';
+    try {
+      if (!gk) throw new Error('gemini key nahi hai');
+      return j(200, { audio: await geminiTTS(gk, model, GVOICES.includes(b.voice) ? b.voice : 'Kore', text, (b.vstyle ? String(b.vstyle).slice(0, 80) : (STYLE[b.emotion] || STYLE.normal))) });
+    } catch (e) {
+      if (sk) { try { return j(200, { audio: await sarvamTTS(sk, text, lang, 'anushka'), voice_used: 'sarvam' }); } catch (e2) { return j(502, { error: 'tts_error', detail: red(e2, sk) }); } }
+      return j(502, { error: 'tts_error', detail: red(e, gk) });
+    }
   }
   const prov = ['claude', 'gemini', 'groq', 'sarvam'].includes(b.provider) ? b.provider : '';
   let own = prov && typeof b.apiKey === 'string' && /^[\w\-.]{20,200}$/.test(b.apiKey.trim()) ? b.apiKey.trim() : '';
