@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05020d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<title>PRISHA – AI nahi, ek Girlfriend hai</title>
+<style>
+:root{
+  --ac:#a85cff;
+  --ac2:#ff4dcc;
+  --bg:#05020d;
+  --card:rgba(19,12,38,.84);
+  --tx:#f7f2ff;
+  --mut:#a799c4;
+  --g:rgba(255,255,255,.05);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font-family:'Inter',system-ui,-apple-system,Roboto,sans-serif}
+body{
+  display:flex;
+  justify-content:center;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 12px calc(92px + env(safe-area-inset-bottom,0px));
+  background:
+    radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 45%),
+    radial-gradient(circle at 80% 30%,color-mix(in srgb,var(--ac2) 16%,transparent),transparent 48%),
+    radial-gradient(circle at 50% 85%,color-mix(in srgb,var(--ac) 18%,transparent),transparent 52%),
+    linear-gradient(180deg,#080416 0%,#05020d 55%,#090418 100%);
+}
+main{width:100%;max-width:480px;display:flex;flex-direction:column;gap:12px;position:relative}
+button,input,select,textarea{font:inherit;color:var(--tx)}
+button{cursor:pointer;transition:transform .12s ease,box-shadow .18s ease,border-color .18s ease}
+button:active{transform:scale(.97)}
+h3{margin:0;font-size:18px;font-weight:700}
+p,small{color:var(--mut)}
+p{margin:0;font-size:13px;line-height:1.45}
+
+/* Glass & Neon Cards */
+.gl{
+  background:linear-gradient(160deg,rgba(28,17,54,.88),rgba(12,7,26,.92));
+  backdrop-filter:blur(14px);
+  border:1.5px solid color-mix(in srgb,var(--ac) 52%,transparent);
+  box-shadow:0 0 18px color-mix(in srgb,var(--ac) 24%,transparent),inset 0 1px 0 rgba(255,255,255,.08);
+  border-radius:20px;
+}
+
+/* Screens */
+.scr{display:flex;flex-direction:column;gap:12px}
+.scr[hidden]{display:none}
+
+/* Top Bar */
+.x-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:4px 2px;
+}
+.x-top>b{font-size:18px;font-weight:700;letter-spacing:.2px}
+.topbtn{
+  width:40px;height:40px;
+  border-radius:13px;
+  border:1px solid color-mix(in srgb,var(--ac) 40%,transparent);
+  background:rgba(24,15,48,.75);
+  font-size:18px;
+  display:grid;place-items:center;
+  box-shadow:0 4px 14px rgba(0,0,0,.35);
+}
+.x-title{text-align:center;line-height:1.05}
+.x-title .cr{font-size:20px;display:block;margin-bottom:2px;filter:drop-shadow(0 0 8px #ffd36b)}
+.x-title b{font-size:24px;font-weight:800;font-style:italic;letter-spacing:1.2px}
+.x-title i{
+  background:linear-gradient(135deg,var(--ac),var(--ac2));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  font-style:italic;
+}
+
+/* Badges & Pills */
+.ownbadge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:4px 11px;border-radius:999px;
+  border:1px solid #ffc23d;
+  color:#ffd875;
+  background:linear-gradient(135deg,rgba(72,49,8,.9),rgba(38,24,4,.95));
+  box-shadow:0 0 12px rgba(255,194,61,.28);
+  font-size:11px;font-weight:600;
+}
+.ownbadge[hidden]{display:none}
+.pill{font-size:11px;color:#2ee6a6;font-weight:600}
+.pill.off{color:#ff6b6b}
+
+/* Splash Screen */
+.x-splash{
+  align-items:center;
+  text-align:center;
+  min-height:86vh;
+  justify-content:center;
+  gap:14px;
+  padding:16px 8px;
+}
+.sp-hero{
+  position:relative;
+  padding:5px;
+  border-radius:30px;
+  background:linear-gradient(135deg,var(--ac),var(--ac2),#4dd2ff);
+  box-shadow:0 0 38px color-mix(in srgb,var(--ac) 55%,transparent),0 0 80px color-mix(in srgb,var(--ac2) 30%,transparent);
+}
+.sp-hero img{
+  width:min(76vw,300px);
+  display:block;
+  border-radius:26px;
+}
+.sp-logo p{margin:2px 0;font-size:16px;font-weight:600;color:#fff}
+.sp-logo small{font-size:12px;color:#c9b8ea;letter-spacing:.6px}
+.spin{
+  width:34px;height:34px;border-radius:50%;
+  border:3px solid rgba(255,255,255,.15);
+  border-top-color:var(--ac2);
+  border-right-color:var(--ac);
+  animation:sp .9s linear infinite;
+}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* Home Screen */
+.x-greet{
+  display:flex;gap:12px;align-items:center;padding:12px;
+  background:linear-gradient(135deg,rgba(36,19,70,.9),rgba(18,10,38,.94));
+}
+.av-wrap{position:relative;flex:none}
+.x-av{
+  width:68px;height:68px;border-radius:50%;object-fit:cover;
+  border:2.5px solid var(--ac2);
+  box-shadow:0 0 18px color-mix(in srgb,var(--ac) 65%,transparent);
+  display:block;
+}
+.x-av.sm{width:40px;height:40px;border-width:2px}
+.av-dot{
+  position:absolute;right:2px;bottom:2px;width:13px;height:13px;
+  border-radius:50%;background:#2ee6a6;border:2px solid #0c061a;
+  box-shadow:0 0 8px #2ee6a6;
+}
+.x-bubble{
+  background:linear-gradient(135deg,#612cc9,#3c1b86);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:16px;
+  padding:11px 14px;
+  display:flex;flex-direction:column;gap:3px;flex:1;
+  box-shadow:0 6px 18px rgba(0,0,0,.3);
+}
+.x-bubble b{font-size:15px;color:#fff}
+.x-bubble span{font-size:13px;color:#eadcff}
+
+.x-search{
+  display:flex;align-items:center;gap:8px;padding:6px 8px 6px 14px;
+  border-radius:999px;
+  background:rgba(18,11,36,.92);
+}
+.x-search input{
+  border:0;background:none;padding:8px 4px;flex:1;font-size:14px;outline:none;
+}
+.x-search input::placeholder{color:#9d8ec0}
+.x-search button{
+  width:38px;height:38px;border-radius:50%;border:0;
+  background:linear-gradient(135deg,var(--ac),var(--ac2));
+  color:#fff;font-size:16px;display:grid;place-items:center;
+  box-shadow:0 0 12px color-mix(in srgb,var(--ac) 60%,transparent);
+}
+
+/* Mode Selector */
+.mseg{display:flex;gap:7px;background:rgba(15,9,30,.8);padding:4px;border-radius:15px;border:1px solid color-mix(in srgb,var(--ac) 30%,transparent)}
+.mseg button{
+  flex:1;padding:8px 4px;border-radius:11px;border:0;background:transparent;
+  font-size:12px;font-weight:600;color:var(--mut);
+}
+.mseg button.on{
+  background:linear-gradient(135deg,var(--ac),var(--ac2));
+  color:#fff;
+  box-shadow:0 0 14px color-mix(in srgb,var(--ac) 55%,transparent);
+}
+
+/* 3x3 Home Tile Grid */
+.x-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.x-grid button{
+  padding:12px 6px;
+  border-radius:18px;
+  border:1.5px solid color-mix(in srgb,var(--ac) 48%,transparent);
+  background:linear-gradient(160deg,rgba(31,18,58,.92),rgba(13,8,28,.96));
+  box-shadow:0 6px 18px rgba(0,0,0,.38),inset 0 0 14px color-mix(in srgb,var(--ac) 14%,transparent);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:7px;font-size:12px;font-weight:600;min-height:96px;line-height:1.25;text-align:center;
+}
+.x-grid .ic-box{
+  width:42px;height:42px;border-radius:13px;
+  display:grid;place-items:center;font-size:21px;font-style:normal;
+  box-shadow:0 4px 12px rgba(0,0,0,.35);
+}
+.ic-chat{background:linear-gradient(135deg,#2575fc,#6a11cb)}
+.ic-voice{background:linear-gradient(135deg,#a855f7,#ec4899)}
+.ic-search{background:linear-gradient(135deg,#06b6d4,#3b82f6)}
+.ic-img{background:linear-gradient(135deg,#8b5cf6,#d946ef)}
+.ic-trans{background:linear-gradient(135deg,#3b82f6,#6366f1)}
+.ic-tools{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+.ic-yt{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+.ic-news{background:linear-gradient(135deg,#2563eb,#0ea5e9)}
+.ic-more{background:linear-gradient(135deg,#7c3aed,#a855f7)}
+
+/* Floating Bottom Navigation */
+.xn{
+  position:fixed;bottom:8px;left:50%;transform:translateX(-50%);
+  width:calc(100% - 20px);max-width:460px;
+  display:flex;align-items:center;
+  background:rgba(17,10,36,.95);
+  backdrop-filter:blur(18px);
+  border:1.5px solid color-mix(in srgb,var(--ac) 50%,transparent);
+  box-shadow:0 8px 30px rgba(0,0,0,.65),0 0 20px color-mix(in srgb,var(--ac) 25%,transparent);
+  border-radius:24px;padding:6px 4px;z-index:5;
+}
+.xn[hidden]{display:none}
+.xn button{
+  flex:1;border:0;background:none;font-size:11px;font-weight:500;
+  display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mut);padding:3px 0;
+}
+.xn .ic{font-size:20px;font-style:normal}
+.xn .mid img{
+  width:54px;height:54px;margin-top:-24px;border-radius:50%;
+  background:#0b0418;border:2.5px solid var(--ac2);
+  box-shadow:0 0 20px var(--ac),0 0 36px color-mix(in srgb,var(--ac2) 55%,transparent);
+}
+
+/* Voice Assistant Screen */
+.vorb{display:flex;justify-content:center;padding:8px 0}
+.vorb #orb{
+  width:min(68vw,250px);aspect-ratio:1;border-radius:50%;
+  background:none;border:0;box-shadow:none;
+  animation:oi 4s ease-in-out infinite;
+  display:grid;place-items:center;position:relative;
+}
+.vorb #orb img{
+  width:100%;display:block;border-radius:50%;
+  filter:drop-shadow(0 0 28px var(--oc,var(--ac)));
+}
+.vorb #orb.listen,.vorb #orb.talk{animation:op .85s ease-in-out infinite}
+.vorb #orb.think{animation:ot 1.4s ease-in-out infinite}
+@keyframes oi{50%{transform:scale(1.03)}}
+@keyframes op{50%{transform:scale(1.07)}}
+@keyframes ot{50%{transform:scale(1.04);filter:brightness(1.3)}}
+#status{min-height:24px;color:#fff;font-size:20px;font-weight:700;text-align:center}
+#vsay{text-align:center;font-size:14px;min-height:20px;color:#e6d7ff;padding:0 8px}
+
+/* Colorful Audio Waveform */
+.wave{display:flex;gap:3px;justify-content:center;align-items:center;height:48px}
+.wave i{width:4px;height:9px;border-radius:3px;background:linear-gradient(180deg,#ff4dcc,#a85cff)}
+.wave i:nth-child(5n+1){background:linear-gradient(180deg,#ff4dcc,#b44cff)}
+.wave i:nth-child(5n+2){background:linear-gradient(180deg,#b44cff,#4dd2ff)}
+.wave i:nth-child(5n+3){background:linear-gradient(180deg,#4dd2ff,#2ee6a6)}
+.wave i:nth-child(5n+4){background:linear-gradient(180deg,#ffd36b,#ff6b6b)}
+.wave.listen i,.wave.talk i{animation:wv .8s ease-in-out infinite}
+@keyframes wv{50%{height:42px}}
+
+.dots{display:flex;justify-content:center;gap:16px}
+.dots button{
+  background:none;border:0;display:flex;flex-direction:column;align-items:center;
+  gap:4px;font-size:11px;color:var(--mut);font-weight:600;
+}
+.dots img{width:42px;height:42px;border-radius:50%;transition:transform .15s}
+.dots .on{color:#fff}
+.dots .on img{outline:2.5px solid #fff;box-shadow:0 0 14px var(--ac2);transform:scale(1.06)}
+
+.vb{display:flex;gap:10px;align-items:center}
+.vb button{
+  flex:1;padding:12px 6px;border-radius:16px;
+  border:1.5px solid color-mix(in srgb,var(--ac) 40%,transparent);
+  background:rgba(21,10,42,.9);font-size:13px;font-weight:600;
+}
+.vb .conn{
+  background:linear-gradient(135deg,var(--ac),var(--ac2));
+  border:0;color:#fff;
+  box-shadow:0 0 22px color-mix(in srgb,var(--ac) 65%,transparent);
+}
+
+/* Chat Screen */
+#chat #log{
+  min-height:220px;height:calc(100vh - 285px);max-height:none;
+  overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:12px;
+}
+@supports (height:100dvh){#chat #log{height:calc(100dvh - 275px)}}
+.m{
+  padding:10px 14px;border-radius:18px 18px 18px 6px;
+  max-width:86%;font-size:14.5px;line-height:1.45;
+  background:rgba(28,17,56,.88);
+  border:1px solid color-mix(in srgb,var(--ac) 38%,transparent);
+  word-wrap:break-word;align-self:flex-start;
+  box-shadow:0 4px 12px rgba(0,0,0,.25);
+}
+.m small{display:inline-block;color:var(--mut);font-size:10px;margin-top:4px}
+.me{
+  align-self:flex-end;
+  border-radius:18px 18px 6px 18px;
+  background:linear-gradient(135deg,#7b3dff,#e84dff);
+  border:0;color:#fff;
+  box-shadow:0 4px 16px color-mix(in srgb,var(--ac) 40%,transparent);
+}
+.me small{color:rgba(255,255,255,.78)}
+.rp{border:0;background:none;font-size:13px;padding:0 0 0 8px;opacity:.85}
+.lk{color:#2ee6a6;font-weight:600;text-decoration:none}
+
+form#f{
+  display:flex;align-items:center;gap:8px;padding:6px 8px;
+  border-radius:999px;
+  background:rgba(18,11,36,.95);
+  border:1.5px solid color-mix(in srgb,var(--ac) 50%,transparent);
+  box-shadow:0 0 18px color-mix(in srgb,var(--ac) 20%,transparent);
+}
+form#f input{
+  flex:1;border:0;background:transparent;padding:9px 6px;outline:none;font-size:14px;
+}
+.cm{
+  width:40px;height:40px;padding:0;border-radius:50%;border:0;
+  background:rgba(168,92,255,.22);display:grid;place-items:center;font-size:16px;
+}
+.b{
+  padding:10px 14px;border-radius:14px;
+  border:1px solid color-mix(in srgb,var(--ac) 50%,transparent);
+  background:rgba(26,15,52,.85);font-weight:600;
+}
+.b.on{
+  background:linear-gradient(135deg,var(--ac),var(--ac2));
+  border:0;color:#fff;
+  box-shadow:0 0 16px color-mix(in srgb,var(--ac) 55%,transparent);
+}
+
+/* Settings, API Key, Orb Color, Profile */
+.x-list{display:flex;flex-direction:column;overflow:hidden}
+.x-list button{
+  display:flex;align-items:center;gap:12px;padding:13px 14px;
+  border:0;background:none;border-bottom:1px solid rgba(255,255,255,.08);
+  text-align:left;font-size:14.5px;width:100%;
+}
+.x-list button:last-child{border:0}
+.x-list button.on{background:color-mix(in srgb,var(--ac) 16%,transparent)}
+.x-list .v{margin-left:auto;color:var(--ac2);font-size:13px;font-weight:600}
+.x-list .ic{
+  width:34px;height:34px;border-radius:10px;
+  display:grid;place-items:center;font-size:17px;font-style:normal;
+  background:rgba(168,92,255,.2);flex:none;
+}
+.x-list small{color:var(--mut);font-size:12px}
+
+/* Provider Icons */
+.p-ico{
+  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  font-style:normal;font-weight:800;font-size:15px;flex:none;color:#fff;
+}
+.p-server{background:linear-gradient(135deg,#a85cff,#ff4dcc)}
+.p-gemini{background:linear-gradient(135deg,#4285f4,#34a853)}
+.p-groq{background:linear-gradient(135deg,#f97316,#ea580c)}
+.p-claude{background:linear-gradient(135deg,#1f2937,#4b5563);border:1px solid #ffffff33}
+.p-sarvam{background:linear-gradient(135deg,#6366f1,#3b82f6)}
+
+.x-card{padding:14px;display:flex;flex-direction:column;gap:8px}
+.x-card.own{
+  border:1.5px solid #ffc23d;
+  background:linear-gradient(135deg,rgba(62,42,8,.7),rgba(26,18,4,.85));
+  box-shadow:0 0 18px rgba(255,194,61,.25);
+}
+.rd{width:18px;height:18px;border-radius:50%;border:2px solid var(--mut);margin-left:auto;flex:none}
+.x-list .on .rd{border-color:var(--ac2);background:radial-gradient(var(--ac2) 48%,transparent 52%);box-shadow:0 0 10px var(--ac2)}
+
+input,select,textarea{
+  padding:11px 13px;border-radius:14px;
+  border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);
+  background:#110922;min-width:0;width:100%;outline:none;
+}
+.keyrow{display:flex;gap:8px}.keyrow[hidden],#amodel[hidden]{display:none}
+.stat{font-size:13px;min-height:20px;font-weight:500}
+.ticks{list-style:none;padding:0;margin:0;font-size:12px;color:#5ce8a0;display:flex;flex-direction:column;gap:5px}
+.ticks li::before{content:'✔ '}
+
+.ogrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ogrid button{
+  border-radius:18px;border:2px solid rgba(255,255,255,.14);
+  background:rgba(21,10,42,.88);padding:12px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:600;
+}
+.ogrid button.on{
+  border-color:var(--ac2);
+  box-shadow:0 0 20px color-mix(in srgb,var(--ac) 65%,transparent);
+  background:rgba(46,20,86,.9);
+}
+.ogrid img{width:100%;max-width:104px;border-radius:50%}
+
+.pf{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding:16px 12px;border-radius:22px;
+  background:radial-gradient(circle at 50% 25%,color-mix(in srgb,var(--ac) 35%,transparent),rgba(16,9,32,.9) 72%);
+  border:1px solid color-mix(in srgb,var(--ac) 40%,transparent);
+}
+.pfimg{
+  width:104px;height:104px;border-radius:50%;object-fit:cover;
+  border:3px solid var(--ac2);
+  box-shadow:0 0 24px var(--ac);
+}
+.c{text-align:center}
+
+/* Bottom Sheet */
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+#sheet[hidden]{display:none}
+.sh{width:100%;max-width:480px;max-height:85vh;overflow-y:auto;padding:16px;border-radius:24px 24px 0 0;background:#0e071c;display:flex;flex-direction:column;gap:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.it{display:flex;gap:6px;align-items:center}.it span{flex:1;font-size:14px;word-break:break-word}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.card{padding:12px;display:flex;flex-direction:column;gap:8px}
+.rw{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px}
+.bd{font-size:12px;padding:3px 10px;border-radius:12px;background:#ffffff14;color:var(--mut)}
+.bd.ok{background:#12372e;color:#2ee6a6}
+.gh{display:flex;justify-content:space-between;align-items:center;margin-top:6px;color:var(--ac)}.gh b{letter-spacing:1.5px;font-size:12px}
+
+/* Auth (Sign in / Create account) screen matching fc2f130a.jpeg */
+#home #modes{display:none}
+.auth-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px 4px 20px}
+.auth-av{width:84px;height:84px;border-radius:50%;object-fit:cover;border:2.5px solid var(--ac2);box-shadow:0 0 24px color-mix(in srgb,var(--ac) 60%,transparent)}
+.auth-brand{text-align:center;line-height:1.15}
+.auth-brand h1{margin:0;font-size:32px;font-weight:400;letter-spacing:1px;color:#fff}
+.auth-brand h1 b{font-weight:800}
+.auth-brand p{margin:4px 0 0;font-size:14px;color:#b8add0}
+.auth-tabs{display:flex;gap:10px;width:100%}
+.auth-tabs button{
+  flex:1;padding:12px;border-radius:999px;
+  border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);
+  background:rgba(19,12,38,.85);color:#fff;font-size:14px;font-weight:600;
+}
+.auth-tabs button.on{
+  background:linear-gradient(90deg,#a855f7,#ff4dcc);
+  border:0;box-shadow:0 0 18px color-mix(in srgb,var(--ac2) 50%,transparent);
+}
+.auth-card{
+  width:100%;padding:18px 16px;border-radius:22px;
+  border:1.5px solid color-mix(in srgb,var(--ac) 48%,transparent);
+  background:linear-gradient(180deg,rgba(24,13,48,.88),rgba(13,7,26,.94));
+  box-shadow:0 0 24px color-mix(in srgb,var(--ac) 22%,transparent);
+  display:flex;flex-direction:column;gap:12px;
+}
+.auth-field{display:flex;flex-direction:column;gap:5px}
+.auth-field label{font-size:13px;color:#c9bedf;font-weight:500}
+.auth-field input.light{
+  background:#f2effa;color:#140e24;border:0;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:500;
+}
+.auth-field input.dark{
+  background:rgba(12,7,24,.85);color:#fff;border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);border-radius:14px;padding:12px 14px;font-size:15px;
+}
+.auth-err{color:#ff6b7a;font-size:13px;min-height:16px}
+.auth-submit{
+  width:100%;padding:14px;border-radius:999px;border:0;
+  background:linear-gradient(90deg,#a855f7,#ff4dcc);
+  color:#fff;font-size:16px;font-weight:700;
+  box-shadow:0 0 22px color-mix(in srgb,var(--ac2) 48%,transparent);
+}
+.auth-foot{font-size:11px;color:#8e82aa;text-align:center;line-height:1.4;margin-top:2px}
+
+
+#akey-link{display:block;text-align:center;text-decoration:none}
+#akey-link[hidden]{display:none}
+.api-sites{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.api-sites a{display:block;text-align:center;padding:9px 8px;border-radius:12px;border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);background:rgba(21,10,42,.88);color:#2ee6a6;font-size:12px;font-weight:600;text-decoration:none}
+
+
+.mchips{display:flex;flex-wrap:wrap;gap:6px}
+.mchips[hidden]{display:none}
+.mchips button{padding:6px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);background:rgba(21,10,42,.88);color:#d9c8ff;font-size:11.5px;font-weight:600}
+.mchips button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));border:0;color:#fff;box-shadow:0 0 12px color-mix(in srgb,var(--ac) 50%,transparent)}
+
+
+.hf-bar{display:flex;align-items:center;justify-content:center;gap:8px}
+.hf-btn{padding:8px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ac) 50%,transparent);background:rgba(21,10,42,.9);font-size:12px;font-weight:600}
+.hf-btn.on{background:linear-gradient(135deg,#10b981,#06b6d4);border:0;color:#fff;box-shadow:0 0 16px rgba(16,185,129,.5)}
+#orb{cursor:pointer}
+
+
+.yt-box{position:relative;border-radius:16px;overflow:hidden;border:1.5px solid color-mix(in srgb,var(--ac) 55%,transparent);background:#090414}
+.yt-box iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
+.yt-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:rgba(18,10,36,.95);font-size:12px}
+
+</style>
+</head>
+<body>
+<main>
+  <!-- 1. SPLASH -->
+  <section id="splash" class="scr x-splash">
+    <div class="sp-hero"><img src="assets/logo.jpg" alt="PRISHA – AI nahi, ek Girlfriend hai"></div>
+    <div class="sp-logo">
+      <p>AI nahi, ek Girlfriend hai</p>
+      <small>Chat • Voice • Smart Control</small>
+    </div>
+    <span class="ownbadge own-only" hidden>👑 Owner Mode Active</span>
+    <div class="spin"></div>
+    <small>Loading…</small>
+  </section>
+
+  <!-- 1B. LOGIN / CREATE ACCOUNT -->
+  <section id="auth" class="scr" hidden>
+    <div class="auth-wrap">
+      <img class="auth-av" src="assets/face.jpg" alt="PRISHA – AI nahi, ek Girlfriend hai">
+      <div class="auth-brand">
+        <h1>PRISHA <b>💕</b></h1>
+        <p>AI nahi, ek Girlfriend hai</p>
+      </div>
+      <div class="auth-tabs">
+        <button type="button" id="tab-si">Sign in</button>
+        <button type="button" id="tab-ca" class="on">Create account</button>
+      </div>
+      <form id="auth-form" class="auth-card">
+        <div class="auth-field" id="auth-name-wrap">
+          <label for="auth-name">Your name</label>
+          <input id="auth-name" class="light" placeholder="Enter your name" autocomplete="name" maxlength="40">
+        </div>
+        <div class="auth-field">
+          <label for="auth-email">Email</label>
+          <input id="auth-email" class="light" type="email" placeholder="you@example.com" autocomplete="email" required>
+        </div>
+        <div class="auth-field">
+          <label for="auth-pass">Password</label>
+          <input id="auth-pass" class="dark" type="password" placeholder="••••••••" autocomplete="current-password" minlength="4" required>
+        </div>
+        <div id="auth-err" class="auth-err"></div>
+        <button type="submit" id="auth-btn" class="auth-submit">Create account</button>
+      </form>
+      <p class="auth-foot">PRISHA is an AI assistant, not a human. Owner access is verified separately.</p>
+    </div>
+  </section>
+
+  <!-- 2. HOME -->
+  <section id="home" class="scr" hidden>
+    <div class="x-top">
+      <button class="topbtn" data-v="settings" aria-label="Menu">☰</button>
+      <div class="x-title"><span class="cr">👑</span><b>PRISHA</b><small style="display:block;font-size:10px;letter-spacing:.3px;color:var(--mut);font-weight:600">AI nahi, ek Girlfriend hai</small></div>
+      <button class="topbtn" data-v="settings" aria-label="Settings">⚙</button>
+    </div>
+
+    <div class="x-greet gl">
+      <div class="av-wrap">
+        <img class="x-av" src="assets/face.jpg" alt="PRISHA">
+        <span class="av-dot"></span>
+      </div>
+      <div class="x-bubble">
+        <b><span id="hgreet">Good Morning</span> <span class="nm"></span>! 💜</b>
+        <span id="hsub">Main tumhare liye ready hoon</span>
+      </div>
+    </div>
+
+    <form id="hf" class="x-search gl">
+      <span>🔍</span>
+      <input id="hq" placeholder="Search anything…" autocomplete="off" maxlength="300">
+      <button type="button" id="hmic" aria-label="Voice">🎙</button>
+    </form>
+
+    <div class="mseg" id="modes">
+      <button data-m="companion">💗 Girlfriend</button>
+      <button data-m="jarvis">🤖 Jarvis</button>
+      <button data-m="gpt">🧠 GPT</button>
+    </div>
+
+    <div class="hf-bar"><button type="button" id="hf-home" class="hf-btn">🎙 Hands-Free Mode: OFF</button></div>
+    <div class="x-grid">
+      <button data-act="chat"><i class="ic-box ic-chat">💬</i>Chat with PRISHA</button>
+      <button data-act="voice"><i class="ic-box ic-voice">🎙</i>Voice Assistant</button>
+      <button data-act="search"><i class="ic-box ic-search">🔍</i>AI Search</button>
+      <button data-act="image"><i class="ic-box ic-img">🖼</i>Image Generator</button>
+      <button data-act="translate"><i class="ic-box ic-trans">🌐</i>Translate (हिंदी)</button>
+      <button data-act="tools"><i class="ic-box ic-tools">🛠</i>Smart Tools</button>
+      <button data-act="yts"><i class="ic-box ic-yt">▶️</i>YouTube Summarizer</button>
+      <button data-act="news"><i class="ic-box ic-news">📰</i>News Update</button>
+      <button data-act="more"><i class="ic-box ic-more">⋯</i>More Tools</button>
+      <button data-act="video" style="grid-column:1/-1;flex-direction:row;min-height:60px;gap:12px;justify-content:center"><i class="ic-box" style="background:linear-gradient(135deg,#ff4dcc,#b44cff);width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:18px">🎬</i>Video Studio · text se video</button>
+    </div>
+  </section>
+
+  <!-- 3. VOICE ASSISTANT -->
+  <section id="voice" class="scr" hidden>
+    <div class="x-top">
+      <button class="topbtn" data-v="home" aria-label="Back">←</button>
+      <b>Voice Assistant</b>
+      <button class="topbtn" data-v="settings" aria-label="Settings">⚙</button>
+    </div>
+    <div class="vorb"><div id="orb"><img id="orbimg" src="assets/orb-earth.png" alt="AI Orb"></div></div>
+    <div id="status" class="c">Mic dabao</div>
+    <div id="vsay"></div>
+    <div class="wave" id="wave"></div>
+    <div class="dots" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;margin:0 auto">
+      <button data-oc="earth"><img src="assets/orb-earth.png" alt="Earth">Earth</button>
+      <button data-oc="circuit"><img src="assets/orb-circuit.png" alt="Circuit">Circuit</button>
+      <button data-oc="wave"><img src="assets/orb-wave.png" alt="Wave">Wave</button>
+      <button data-oc="blue"><img src="assets/orb-blue.png" alt="Blue">Blue</button>
+      <button data-oc="white"><img src="assets/orb-white.png" alt="White">White</button>
+      <button data-oc="prism"><img src="assets/orb-prism.png" alt="Prism">Prism</button>
+      <button data-oc="ribbon"><img src="assets/orb-ribbon.png" alt="Chrome">Chrome</button>
+      <button data-oc="rose"><img src="assets/orb-rose.png" alt="Rose">Swirl</button>
+    </div>
+    <div class="hf-bar"><button type="button" id="hf-voice" class="hf-btn">🎙 Hands-Free: OFF</button><button type="button" id="hf-wake" class="hf-btn">👂 Hey Prisha: OFF</button></div>
+    <div class="vb">
+      <button data-v="chat">⌨ Keyboard</button>
+      <button class="conn" data-v="apikey">🔌 API Connect</button>
+      <button id="vcancel">✕ Cancel</button>
+    </div>
+    <small class="c">Page khula aur screen on ho tab tak sunti hoon (browser background mein nahi sun sakta).</small>
+  </section>
+
+  <!-- 4. CHAT -->
+  <section id="chat" class="scr" hidden>
+    <div class="gl x-top" style="padding:8px 12px">
+      <button class="topbtn" data-v="home" aria-label="Back">←</button>
+      <img class="x-av sm" src="assets/face.jpg" alt="PRISHA">
+      <div style="flex:1">
+        <b>PRISHA</b> <span class="ownbadge own-only" hidden>👑 Owner Mode</span><br>
+        <span class="pill net"></span> <small id="cst"></small>
+      </div>
+    </div>
+    <div class="mseg">
+      <button data-m="companion">💗 Girlfriend</button>
+      <button data-m="jarvis">🤖 Jarvis</button>
+      <button data-m="gpt">🧠 GPT</button>
+    </div>
+    <div id="log" class="gl"></div>
+    <div id="card"></div>
+    <form id="f">
+      <button type="button" id="cmic" class="cm" aria-label="Mic">🎙</button>
+      <input id="t" placeholder="Type a message…" autocomplete="off" maxlength="1000">
+      <button class="b on cm" type="submit" aria-label="Send">➤</button>
+    </form>
+  </section>
+
+  <!-- 5. SETTINGS -->
+  <section id="settings" class="scr" hidden>
+    <div class="x-top">
+      <button class="topbtn" data-v="home" aria-label="Back">←</button>
+      <b>Settings</b>
+      <span class="ownbadge own-only" hidden>👑 Owner Mode</span>
+    </div>
+    <div class="x-list gl">
+      <button data-s="voice"><i class="ic">🌐</i><span>Language / भाषा</span><span class="v"><span id="langv"></span></span><span>›</span></button>
+      <button data-s="voice"><i class="ic">🔊</i><span>Voice Settings</span><span class="v"></span><span>›</span></button>
+      <button data-s="theme"><i class="ic">🌙</i><span>Appearance</span><span class="v">Dark</span><span>›</span></button>
+      <button data-v="orbcolor"><i class="ic">🔮</i><span>AI Orb Color</span><span class="v"></span><span>›</span></button>
+      <button data-s="personality"><i class="ic">✧</i><span>Personality</span><span class="v"></span><span>›</span></button>
+      <button data-s="privacy"><i class="ic">🔒</i><span>Privacy &amp; Security</span><span class="v"></span><span>›</span></button>
+      <button data-s="about"><i class="ic">ℹ️</i><span>About PRISHA (Girlfriend)</span><span class="v"></span><span>›</span></button>
+      <button data-s="help"><i class="ic">❓</i><span>Help &amp; Support</span><span class="v"></span><span>›</span></button>
+    </div>
+    <div class="x-card gl">
+      <b>API Integration</b>
+      <small>Connect your own AI API</small>
+      <button class="b on" data-v="apikey">＋ Add API Key</button>
+    </div>
+    <div class="x-card gl own" id="ownCard"></div>
+  </section>
+
+  <!-- 6. ADD API KEY -->
+  <section id="apikey" class="scr" hidden>
+    <div class="x-top">
+      <button class="topbtn" data-v="settings" aria-label="Back">←</button>
+      <b>Add API Key</b>
+      <span></span>
+    </div>
+    <p class="c">Connect your AI API to use custom models and features.</p>
+    <div class="x-list gl" id="plist"></div>
+    <label>Enter API Key</label>
+    <div class="keyrow">
+      <input id="akey" type="password" autocomplete="off" placeholder="Paste your API key here…">
+      <button id="eye" class="b" type="button" aria-label="Show">👁</button>
+    </div>
+    <a id="akey-link" class="b lk" href="#" target="_blank" rel="noopener" hidden>🔑 Yahan se API key banao ↗</a>
+    <div class="api-sites"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Gemini API Key ↗</a><a href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq API Key ↗</a><a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Claude API Key ↗</a><a href="https://dashboard.sarvam.ai" target="_blank" rel="noopener">Sarvam AI Key ↗</a></div>
+    <input id="amodel" placeholder="Model (optional)" autocomplete="off">
+    <div id="amodel-chips" class="mchips" hidden></div>
+    <select id="afb"></select>
+    <button id="aconnect" class="b on">🔗 Connect API</button>
+    <button id="aremove" class="b">Remove key</button>
+    <div id="astat" class="stat"></div>
+    <ul class="ticks">
+      <li>Key sirf is tab ke session mein rehti hai; browser band hone par hat jaati hai.</li>
+      <li>HTTPS se sirf tumhare Vercel function ko jaati hai; server use save ya log nahi karta.</li>
+      <li>Kabhi bhi Remove kar sakte ho.</li>
+    </ul>
+  </section>
+
+  <!-- 7. CHOOSE AI ORB COLOR -->
+  <section id="orbcolor" class="scr" hidden>
+    <div class="x-top">
+      <button class="topbtn" data-v="settings" aria-label="Back">←</button>
+      <b>Choose AI Orb Color</b>
+      <span></span>
+    </div>
+    <p class="c">Select your favourite colour</p>
+    <div class="ogrid" id="ogrid"></div>
+    <button id="oapply" class="b on">✔ Apply Color</button>
+  </section>
+
+  <!-- 8. MY PROFILE -->
+  <section id="profile" class="scr" hidden>
+    <div class="x-top">
+      <button class="topbtn" data-v="home" aria-label="Back">←</button>
+      <b>My Profile</b>
+      <span class="ownbadge own-only" hidden>👑 Owner Mode</span>
+    </div>
+    <div class="pf">
+      <img class="pfimg" src="assets/face.jpg" alt="Profile">
+      <b id="pfname" style="font-size:20px"></b>
+      <span class="ownbadge own-only" hidden>👑 Premium Owner</span>
+      <button class="b" data-s="prof">✏ Edit profile</button>
+    </div>
+    <div class="x-list gl">
+      <button data-s="premium"><i class="ic">💳</i><span>My Subscription</span><span class="v" id="plan"></span><span>›</span></button>
+      <button data-s="mem"><i class="ic">🕘</i><span>Chat History</span><span class="v"></span><span>›</span></button>
+      <button data-s="mem"><i class="ic">🔖</i><span>Saved Items (Memory)</span><span class="v"></span><span>›</span></button>
+      <button id="invite"><i class="ic">🎁</i><span>Invite Friends</span><span class="v"></span><span>›</span></button>
+      <button id="acc"><i class="ic">🚪</i><span id="acct">Owner login</span><span class="v"></span><span>›</span></button>
+    </div>
+    <div class="x-card gl c">
+      <b>PRISHA — AI nahi, ek Girlfriend hai</b>
+      <small>Version 1.0.0</small>
+      <small>Made with ❤️ in India 🇮🇳</small>
+      <button class="b" data-s="about">About &amp; Founders</button>
+    </div>
+  </section>
+
+  <div hidden><button id="hey"></button><button id="tap"></button><button id="stop"></button></div>
+  <nav class="xn" id="xn" hidden>
+    <button data-v="home"><i class="ic">🏠</i>Home</button>
+    <button data-s="mem"><i class="ic">🕘</i>History</button>
+    <button class="mid" data-v="voice" aria-label="Voice"><img id="xnorb" src="assets/orb-earth.png" alt="Voice"></button>
+    <button data-s="premium"><i class="ic">👑</i>Premium</button>
+    <button data-v="profile"><i class="ic">👤</i>Profile</button>
+  </nav>
+</main>
+
+<div id="sheet" hidden>
+  <div class="sh gl">
+    <button class="b" id="x">✕ Band karo</button>
+    <div id="sb" style="display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const h=(t,p={},...k)=>{const e=document.createElement(t);for(const x in p){if(x==='on')for(const v in p.on)e.addEventListener(v,p.on[v]);else if(x==='cls')e.className=p[x];else if(x in e)e[x]=p[x];else e.setAttribute(x,p[x])}k.flat().forEach(c=>e.append(c));return e};
+const S={get(k,d){try{const v=localStorage.getItem('p_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('p_'+k,JSON.stringify(v))}catch(e){}}};
+const API='/api/chat',LIM=10,log=$('log'),st={set textContent(v){$('status').textContent=v;$('cst').textContent=v},get textContent(){return $('status').textContent}},orb=$('orb');
+const SS={get(k,d){try{const v=sessionStorage.getItem('p_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{sessionStorage.setItem('p_'+k,JSON.stringify(v))}catch(e){}}};try{localStorage.removeItem('p_keys')}catch(e){}
+const cfg={owner:false,orb:S.get('orb','earth'),fb:S.get('fb','none'),mode:(m=>m==='girlfriend'?'companion':m==='auto'?'jarvis':m)(S.get('mode','companion')),theme:S.get('theme','neon'),custom:S.get('custom','#b44cff'),name:S.get('name','Dost'),photo:S.get('photo',''),mem:S.get('mem',[]),memOn:S.get('memOn',true),vg:S.get('vg','female'),vn:S.get('vn',0),rate:S.get('rate',1),pitch:S.get('pitch',1.05),lang:S.get('lang','hi-IN'),save:S.get('save',true),prov:S.get('prov','server'),mdl:S.get('mdl',{}),eng:S.get('eng','gemini'),gv:S.get('gv','D')};
+const TH={neon:['#b44cff','#ff4dcc','Neon Purple'],blue:['#2d8cff','#00e5ff','Electric Blue'],pink:['#ff4d8d','#ff9ad5','Pink Glow'],red:['#ff2a4d','#ff7a2a','Red Cyber'],green:['#19e68c','#00b3a4','Emerald Green'],min:['#d0d0d0','#808080','Dark Minimal'],kesar:['#ff9933','#ffd36b','Kesariya'],tiranga:['#ff9933','#1bb34a','Tiranga']};
+const EMO={pyar:{r:.94,p:1.06,c:'#ff4d8d'},gussa:{r:1.12,p:1.02,c:'#ff2a2a'},chidchid:{r:1.08,p:1.08,c:'#ff8a2d'},khush:{r:1.04,p:1.1,c:'#ffc23d'},udaas:{r:.88,p:.95,c:'#5c7cff'},attitude:{r:1.02,p:1.04,c:'#b44cff'},normal:{r:.96,p:1.03,c:null}};
+const FEM=/natural|neural|google.*hi|swara|mahi|lekha|kalpana|female|hia|hid/i,MALE=/male|hemant|rishi|hic|hie/i;
+let hist=[],rec=null,busy=false,paused=false,on=false,wake=false,once=false,greeted=false,mp=false,idleT=null,idleN=0,saved=S.get('chat',[]),restoring=false;
+function applyTheme(){const t=cfg.theme==='custom'?[cfg.custom,cfg.custom]:(TH[cfg.theme]||TH.neon),r=document.documentElement.style;r.setProperty('--ac',t[0]);r.setProperty('--ac2',t[1])}
+const ORBS={earth:'assets/orb-earth.png',circuit:'assets/orb-circuit.png',wave:'assets/orb-wave.png',blue:'assets/orb-blue.png',white:'assets/orb-white.png',prism:'assets/orb-prism.png',ribbon:'assets/orb-ribbon.png',rose:'assets/orb-rose.png'};
+function timeGreet(){
+ const hr=new Date().getHours(),nm=(cfg.name||'Dost').split(' ')[0];
+ if(hr>=5&&hr<12)return{label:'Good Morning',sub:'Chai pi li kya? Aaj din accha jayega ✨',voice:['Good Morning '+nm+'! Uth gaye kya? Chai pi li ya main yaad dilaun?','Good Morning! Neend kaisi aayi? Aaj kya plan hai hamara?','Good Morning '+nm+'! Aaj mood kaisa hai, koi pyaara gaana laga doon?']};
+ if(hr>=12&&hr<17)return{label:'Good Afternoon',sub:'Khana kha liya ya kaam mein busy ho? 💜',voice:['Good Afternoon '+nm+'! Khana kha liya ya abhi kaam mein busy ho?','Good Afternoon! Dhoop tez hai, paani pee lena aur thoda aaram bhi karna.','Good Afternoon '+nm+'! Bolo, koi kaam karoon ya thodi meethi baatein?']};
+ if(hr>=17&&hr<21)return{label:'Good Evening',sub:'Shaam ho gayi — gaana ya baatein? 🌆',voice:['Good Evening '+nm+'! Aaj ka din kaisa raha tumhara?','Good Evening! Thak gaye ho kya? Koi soft gaana laga doon?','Good Evening '+nm+'! Bolo, shaam ka kya plan hai?']};
+ return{label:'Good Night',sub:'Ab aaram karo, main yahin hoon 🌙',voice:['Good Night '+nm+'! Bahut raat ho gayi, sone se pehle thodi pyaari baat karein?','Good Night! Thake lag rahe ho, aaram karo — koi soft gaana chala doon?','Good Night '+nm+'! Sweet dreams, jab mann kare mujhe bula lena.']};
+}
+function render(){const ph=cfg.photo||'assets/face.jpg',oi=ORBS[cfg.orb]||ORBS.earth;const tg=timeGreet();const hg=$('hgreet'),hs=$('hsub');if(hg)hg.textContent=tg.label;if(hs)hs.textContent=tg.sub;document.querySelectorAll('.nm').forEach(e=>e.textContent=cfg.name.split(' ')[0]);document.querySelectorAll('.x-av,.pfimg').forEach(e=>e.src=ph);
+ $('orbimg').src=oi;$('xnorb').src=oi;document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===cfg.mode));
+ document.querySelectorAll('.net').forEach(e=>{e.textContent=navigator.onLine?'● Online':'● Offline';e.classList.toggle('off',!navigator.onLine)});
+ document.querySelectorAll('.own-only').forEach(e=>e.hidden=!cfg.owner);document.querySelectorAll('.dots button').forEach(b=>b.classList.toggle('on',b.dataset.oc===cfg.orb));
+ $('pfname').textContent=cfg.name;$('langv').textContent=({'hi-IN':'Hindi','en-IN':'Hinglish','en-US':'English'})[cfg.lang]||'Hindi';$('plan').textContent=cfg.owner?'Owner · Unlimited':(S.get('pk','')?'Premium key':'Free plan');
+ $('acct').textContent=cfg.owner?'Logout (Owner)':'Owner login';ownCard()}
+const setO=c=>{orb.className=c||'';$('wave').className='wave '+(c||'')},hhmm=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+function add(t,me,emo,ts){const tm=ts||hhmm(),d=h('div',{cls:'m'+(me?' me':'')},t,h('small',{},tm));if(!restoring&&cfg.save&&(me||emo!==false)){saved.push({t,me:!!me,e:emo||'normal',ts:tm});saved=saved.slice(-40);S.set('chat',saved)}
+ if(!me&&emo!==false)d.append(h('button',{cls:'rp',title:'Dobara suno',textContent:'🔊',on:{click:()=>speak(t,emo||'normal')}}));
+ if(!me&&emo!==false){d.append(h('button',{cls:'rp',title:'Copy',textContent:'📋',on:{click:()=>navigator.clipboard&&navigator.clipboard.writeText(t)}}));if(cfg.mode==='gpt')d.append(h('button',{cls:'rp',title:'Regenerate',textContent:'↻',on:{click:()=>regen(d)}}))}
+ if(!me&&!restoring&&!$('voice').hidden)$('vsay').textContent=t;
+ log.append(d);log.scrollTop=log.scrollHeight;return d}
+function say(t,emo){add(t,false,emo);speak(t,emo)}
+// ---- Voice (device ki Hindi/Indian voices; har phone par alag hoti hain) ----
+function pickVoice(){const vs=window.speechSynthesis?speechSynthesis.getVoices():[],L=v=>cfg.lang==='en-IN'?/en-IN/i.test(v.lang):/^hi/i.test(v.lang),hv=vs.filter(L).concat(vs.filter(v=>!L(v)&&/^hi|en-IN/i.test(v.lang)));
+ let pool=hv.filter(v=>(cfg.vg==='male'?MALE:FEM).test(v.name)),note='';
+ if(!hv.length)note='Is phone mein Hindi awaaz nahi mili. Phone Settings → Language → Text-to-speech → Google → Hindi (India) voice install karo.';else if(!pool.length){pool=hv;note='Is phone mein '+cfg.vg+' Hindi awaaz nahi mili, doosri awaaz use ho rahi hai.'}
+ return{v:pool.length?pool[cfg.vn%pool.length]:null,note}}
+function unlockTTS(){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+let au=null,speakId=0;const GV={A:['Aoede','Queen Attitude · bold & sassy','Say in a confident, slightly bossy and sassy attitude tone'],B:['Zephyr','Savage Tease · sharp & witty','Say in a sharp, teasing, playful attitude tone'],C:['Kore','Royal Calm · classy & deep','Say in a calm, composed, high-class attitude tone'],D:['Leda','Sweet & Soft · youthful','Say in a soft, warm and sweet tone'],E:['Puck','Playful Spark · energetic','Say in an energetic, cheeky and fun tone']};
+function stopAudio(){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(au){try{au.onended=null;au.onerror=null;au.pause()}catch(e){}au=null}clearTimeout(window.__tt)}
+function speak(t,emo,sp){const sid=++speakId;paused=true;if(rec){rec.onend=null;try{rec.abort()}catch(e){}rec=null}
+ stopAudio();
+ if(cfg.eng==='gemini'){gSpeak(sp||t,emo,sid);return}
+ bSpeak(sp||t,emo,sid)}
+// Natural awaaz: Gemini TTS (Vercel function ke raste). Chali nahi to phone ki awaaz (ek time par sirf 1 awaaz).
+async function gSpeak(txt,emo,sid){setO('think');let done=false;const fb=()=>{if(done||sid!==speakId)return;done=true;stopAudio();bSpeak(txt,emo,sid)};
+ try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'tts',text:txt.slice(0,300),emotion:emo,voice:(GV[cfg.gv]||GV.A)[0],vstyle:(GV[cfg.gv]||GV.A)[2]||'',apiKey:SS.get('keys',{}).gemini||'',model:cfg.mdl.tts||'',key:S.get('pk','')})}),j=await r.json();if(!r.ok)throw j;
+  if(sid!==speakId)return;
+  stopAudio();
+  au=new Audio('data:audio/wav;base64,'+j.audio);au.playbackRate=Math.min(2,Math.max(.5,cfg.rate));
+  au.onplaying=()=>{if(sid===speakId)setO('talk')};au.onended=()=>{if(!done&&sid===speakId){done=true;setO();resume()}};au.onerror=fb;await au.play()}
+ catch(e){if(sid!==speakId)return;st.textContent='Natural awaaz nahi chali ('+((e&&(e.detail||e.error||e.message))||'error')+'). Phone awaaz use ho rahi hai.';fb()}}
+function bSpeak(t,emo,sid){
+ if(sid!==speakId)return;
+ if(!window.speechSynthesis){resume();return}
+ stopAudio();const u=new SpeechSynthesisUtterance(t),E=EMO[emo]||EMO.normal,pv=pickVoice();
+ u.lang=cfg.lang;if(pv.v){u.voice=pv.v;u.lang=pv.v.lang}
+ u.rate=Math.min(2,E.r*cfg.rate);u.pitch=Math.min(2,Math.max(.4,E.p+cfg.pitch-1.3-(cfg.vg==='male'&&pv.note?.5:0)));
+ const r=document.documentElement.style;E.c?r.setProperty('--oc',E.c):r.removeProperty('--oc');
+ u.onstart=()=>{if(sid===speakId){clearTimeout(window.__tt);setO('talk')}};
+ u.onend=()=>{if(sid===speakId){setO();resume()}};
+ u.onerror=()=>{if(sid===speakId){setO();st.textContent='Awaaz nahi nikli. Chrome mein kholo aur phone ki Hindi text-to-speech check karo';resume()}};
+ speechSynthesis.speak(u);speechSynthesis.resume();clearTimeout(window.__tt);
+ window.__tt=setTimeout(()=>{if(sid===speakId&&orb.className!=='talk'){st.textContent='Awaaz nahi aa rahi? Page ko Chrome mein kholo';resume()}},3200)}
+// ---- Listening (browser SpeechRecognition; background/lock-screen par nahi chalega) ----
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,WAKE=/(hey|hi|hello|हे|हाय|हेलो)?\s*(prisha|prishaa|prisa|प्रिशा|प्रीशा|पृष्ठ|पृशा|प्रिषा|प्रेशा|प्रिसा)[,\s]*/i;
+function resume(){paused=false;armIdle();setTimeout(startRec,500)}
+function stopAll(){++speakId;stopAudio();clearTimeout(idleT);on=false;once=false;paused=false;if(rec){rec.onend=null;try{rec.abort()}catch(e){}rec=null}setO();st.textContent='Mic band hai.';render()}
+function listen(wk,one){if(!SR){st.textContent='Is browser mein voice recognition nahi hai. Chrome use karo ya type karo.';return}
+ wake=wk;once=one;on=true;render();unlockTTS();
+ if(!mp){mp=true;try{navigator.mediaDevices.getUserMedia({audio:true}).then(s=>s.getTracks().forEach(t=>t.stop())).catch(()=>{})}catch(e){}}
+ if(!greeted&&!one){greeted=true;const tg=timeGreet(),GR=cfg.mode==='jarvis'?[tg.label+' '+((cfg.name||'Dost').split(' ')[0])+', Jarvis ready hai. Kya kaam hai?',tg.label+', bataiye kaunsa app ya task kholna hai?']:tg.voice;say(GR[Math.floor(Math.random()*GR.length)],'pyar')}else startRec()}
+function startRec(){if(!on||paused||busy||rec)return;
+ rec=new SR();rec.lang=cfg.lang;rec.interimResults=true;let fin='',last='',bad=false,tm=null;
+ rec.onstart=()=>{setO('listen');st.textContent='Parisha Listening...'};
+ rec.onresult=e=>{let s='';for(const x of e.results){s+=x[0].transcript;if(x.isFinal)fin=s}last=s;armIdle();clearTimeout(tm);tm=setTimeout(()=>{try{rec&&rec.stop()}catch(e){}},1100);st.textContent='“'+s+'”'};
+ rec.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted')bad=true;if(e.error==='not-allowed'||e.error==='service-not-allowed'){stopAll();st.textContent='Mic ki permission allow karo, phir button dabao'}};
+ rec.onend=()=>{rec=null;setO();const q=(fin||last).trim();if(q){paused=true;heard(q)}else setTimeout(startRec,bad?2500:300)};
+ try{rec.start()}catch(e){rec=null}}
+function heard(q){const m=q.match(WAKE),hit=m&&m.index<=12;
+ if(wake&&!hit){paused=false;setTimeout(startRec,300);return}
+ if(hit){q=q.replace(WAKE,'').trim();if(!q){say('Haan, boliye.','khush');return}}
+ if(once){once=false;on=false;render()}ask(q)}
+const IDLE=[['Arre, chup kyun ho gaye? Kuch toh bolo!','chidchid'],['Kya soch rahe ho itna? Mujhe bhi batao na.','pyar'],['Bore ho rahe ho toh bolo, koi gaana laga doon?','khush'],['Jab mann kare tab bolna, main yahin sun rahi hoon.','normal']];
+function armIdle(){clearTimeout(idleT);if(!on||once||cfg.mode==='jarvis'||idleN>=IDLE.length)return;
+ idleT=setTimeout(()=>{if(!on||busy||paused||(window.speechSynthesis&&speechSynthesis.speaking)){armIdle();return}const[t,e]=IDLE[idleN++];say(t,e)},idleN?25000:15000)}
+// ---- Apps (Android intent; browser kabhi tap ke bina block karta hai, isliye button bhi aata hai) ----
+const A=(k,n,re,pkg,web)=>({k,n,re,pkg,web});
+const APPS=[A('youtube','YouTube',/youtube|you tube|yutub|यूट्यूब|यू ट्यूब/,'com.google.android.youtube','https://m.youtube.com'),A('instagram','Instagram',/instagram|insta|इंस्टा/,'com.instagram.android','https://www.instagram.com'),A('whatsapp','WhatsApp',/whatsapp|whats app|व्हाट्स|वाट्स|व्हॉट्स/,'com.whatsapp','https://web.whatsapp.com'),A('facebook','Facebook',/facebook|फेसबुक/,'com.facebook.katana','https://m.facebook.com'),A('telegram','Telegram',/telegram|टेलीग्राम/,'org.telegram.messenger','https://web.telegram.org'),A('spotify','Spotify',/spotify|स्पॉटिफाई|स्पोटिफाई/,'com.spotify.music','https://open.spotify.com'),A('chrome','Chrome',/chrome|क्रोम/,'com.android.chrome','https://www.google.com'),A('maps','Maps',/maps|मैप/,'com.google.android.apps.maps','https://maps.google.com'),A('gmail','Gmail',/gmail|जीमेल/,'com.google.android.gm','https://mail.google.com'),A('flipkart','Flipkart',/flipkart|फ्लिपकार्ट/,'com.flipkart.android','https://www.flipkart.com'),A('blinkit','Blinkit',/blinkit|ब्लिंकिट/,'com.grofers.customerapp','https://blinkit.com'),A('amazon','Amazon',/amazon|अमेज़न|अमज़ॉन/,'in.amazon.mShop.android.shopping','https://www.amazon.in'),A('swiggy','Swiggy',/swiggy|स्विगी/,'in.swiggy.android','https://www.swiggy.com'),A('zomato','Zomato',/zomato|ज़ोमैटो/,'com.application.zomato','https://www.zomato.com'),{k:'camera',n:'Camera',re:/camera|कैमरा/,u:'intent://#Intent;action=android.media.action.STILL_IMAGE_CAMERA;end'}];
+const appUrl=a=>a.u||'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+a.pkg+';S.browser_fallback_url='+encodeURIComponent(a.web)+';end';
+function matchApp(q){const s=q.toLowerCase();if(!/khol|khul|open|chala|launch|start|खोल|ओपन|चला|चालू|लगा/.test(s))return null;return APPS.find(a=>a.re.test(s))||null}
+function openApp(ap){const u=appUrl(ap);say(ap.n+' khol rahi hoon. Na khule to neeche button dabao.','khush');
+ log.append(h('a',{cls:'m lk',href:u,textContent:ap.n+' kholo ↗'}));log.scrollTop=log.scrollHeight;if(window.top===window)setTimeout(()=>{location.href=u},1600)}
+// ---- Model ki action: client par bhi dobara validate hota hai ----
+function runAction(a){if(!a||typeof a!=='object')return;
+ if(a.type==='open_app'){const ap=APPS.find(x=>x.k===a.app);if(ap)openApp(ap)}
+ else if(a.type==='search'&&a.query){const u='https://www.google.com/search?q='+encodeURIComponent(String(a.query).slice(0,100));log.append(h('a',{cls:'m lk',href:u,target:'_blank',rel:'noopener',textContent:'🔎 '+String(a.query).slice(0,60)+' ↗'}))}
+ else if(a.type==='dial'||a.type==='draft_message')showCard(a);
+ else if(a.type==='reminder')setReminder(+a.minutes,String(a.text||'').slice(0,100))
+ else if(a.type==='youtube_search'&&a.query)openYT(String(a.query).slice(0,100))
+ else if(a.type==='alarm')setAlarm(+a.hour,+a.minute,String(a.text||'').slice(0,60))
+ else if(a.type==='shop_search'&&a.query)showShopApproval(a.app||'flipkart',String(a.query).slice(0,100))}
+const SHOP_URLS={flipkart:'https://www.flipkart.com/search?q=',blinkit:'https://blinkit.com/s/?q=',amazon:'https://www.amazon.in/s?k=',swiggy:'https://www.swiggy.com/search?query=',zomato:'https://www.zomato.com/search?q='};
+function showShopApproval(app,q){show('chat');const c=$('card'),nm=app[0].toUpperCase()+app.slice(1),u=(SHOP_URLS[app]||SHOP_URLS.flipkart)+encodeURIComponent(q);say(nm+' par "'+q+'" kholne ke liye approval chahiye.','pyar');c.replaceChildren(h('div',{cls:'gl card'},h('b',{},'🛒 Approval: '+nm),h('p',{},'Kya main '+nm+' par "'+q+'" search kholun? (Cart/Order aap khud confirm karoge)'),h('div',{cls:'row'},h('a',{cls:'b on',href:u,target:'_blank',rel:'noopener',style:'text-align:center;text-decoration:none',textContent:'✔ Haan, '+nm+' Kholo',on:{click:()=>c.replaceChildren()}}),h('button',{cls:'b',textContent:'✕ Cancel',on:{click:()=>c.replaceChildren()}}))))}
+function contactBtn(inp){return navigator.contacts&&navigator.contacts.select?h('button',{cls:'b',type:'button',textContent:'📇 Contact chuno',on:{click:async()=>{try{const c=await navigator.contacts.select(['name','tel']);if(c[0]&&c[0].tel&&c[0].tel[0])inp.value=c[0].tel[0].replace(/[^\d+]/g,'')}catch(e){}}}}):h('small',{},'Contact picker is browser mein nahi hai, number type karo.')}
+function showCard(a){const c=$('card'),msg=a.type==='draft_message',num=h('input',{placeholder:'Number, country code ke saath (+91…)',inputMode:'tel'}),txt=h('textarea',{rows:3,value:a.text||''}),ch=h('select',{},h('option',{value:'wa',textContent:'WhatsApp'}),h('option',{value:'sms',textContent:'SMS'}));
+ const go=()=>{const d=num.value.replace(/[^\d+]/g,'');if(!/^\+?\d{8,15}$/.test(d)){st.textContent='Sahi number daalo';return}
+  if(!msg){if(confirm('Dialer kholun? '+d+'\n(Call aap khud dabayenge)'))location.href='tel:'+d;return}
+  const m=txt.value.trim().slice(0,500);if(!m){st.textContent='Message khaali hai';return}
+  if(confirm('Ye message kholun?\n\n'+m+'\n\n(Send aap khud dabayenge)'))location.href=ch.value==='wa'?'https://wa.me/'+d.replace('+','')+'?text='+encodeURIComponent(m):'sms:'+d+'?body='+encodeURIComponent(m)};
+ c.replaceChildren(h('div',{cls:'gl card'},h('b',{},(msg?'Message draft':'Call')+(a.contact?' – '+a.contact:'')),contactBtn(num),num,...(msg?[ch,txt]:[]),h('div',{cls:'row'},h('button',{cls:'b on',textContent:msg?'Preview dekho aur kholo':'Dialer kholo',on:{click:go}}),h('button',{cls:'b',textContent:'Cancel',on:{click:()=>c.replaceChildren()}}))))}
+function setReminder(m,t){if(!(m>=1&&m<=1440))return;if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
+ setTimeout(()=>{const x='Reminder: '+(t||'time ho gaya');say(x,'khush');try{if(Notification.permission==='granted')new Notification('Prisha',{body:x})}catch(e){}},m*60000);
+ add('Reminder set: '+m+' minute baad (sirf tab chalega jab ye page khula ho).',false,false)}
+// ---- Memory (sirf is browser ke localStorage mein; permission ke baad) ----
+function saveMem(q){const t=q.replace(/^.*?(yaad rakh\w*|याद रख\w*)\s*(ki|कि)?/i,'').trim().slice(0,200);
+ if(!t)return say('Kya yaad rakhun?','normal');if(!cfg.memOn)return say('Memory band hai. Memory section mein on karo.','normal');
+ if(confirm('Prisha ye yaad rakhe?\n\n"'+t+'"')){cfg.mem.push({t,d:Date.now()});S.set('mem',cfg.mem);say('Theek hai, yaad rakh liya.','khush')}else say('Theek hai, nahi rakhungi.','normal')}
+// ---- Chat ----
+async function ask(q,regen){if(!q||busy)return;idleN=0;clearTimeout(idleT);if($('voice').hidden)show('chat');if(!regen)add(q,true);
+ if(!regen){if(/yaad rakh|याद रख/i.test(q)){saveMem(q);return}
+  if(/video\s*(banao|bana\s*do|studio)|वीडियो\s*(बना|स्टूडियो)/i.test(q)){say('Video Studio khol rahi hoon.','khush');openSheet('video');return}
+  if(/\b(skip|next|agla|dusra|doosra)\b|स्किप|अगला|दूसरा/i.test(q)&&window.__ytNext){window.__ytNext();say('Agla gaana laga rahi hoon.','khush');return}
+  if(/(gaana|gana|song|music|youtube|video)\s*(band|stop|rok)|बंद करो|रोको/i.test(q)&&window.__ytStop){window.__ytStop();say('Gaana band kar diya.','normal');return}
+  const yt=ytQuery(q);if(yt){openYT(yt);return}
+  const ap=matchApp(q);if(ap){openApp(ap);return}}
+ const key=S.get('pk',''),used=S.get('pu',0),prim=cfg.prov,own=ownKey(prim);
+ if(!cfg.owner&&prim!=='server'&&!own){say('Is provider ki API key nahi hai. Settings → Add API Key mein daalo.','normal');return}
+ if(!cfg.owner&&!key&&!own&&used>=LIM){say('Free trial khatam ho gaya. Premium section mein license key daalo.','normal');return}
+ busy=true;if(!regen)hist.push({role:'user',content:q});setO('think');st.textContent='Bata rahi hoon…';
+ const ty=h('div',{cls:'m'},'PRISHA type kar rahi hai…');log.append(ty);log.scrollTop=log.scrollHeight;
+ const tryP=async p=>{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);try{const res=await fetch(API,{signal:ac.signal,method:'POST',headers:J,body:JSON.stringify(buildBody(hist.slice(-8),cfg.mode,p))});const r=await res.json();if(!res.ok)throw r;return r}finally{clearTimeout(to)}};
+ try{let r;try{r=await tryP(prim)}catch(e){let fb=cfg.fb;if((!fb||fb==='none')&&e&&(e.error==='ai_error'||e.name==='AbortError')){fb=['groq','gemini','claude','sarvam'].find(x=>x!==prim&&(ownKey(x)||(cfg.owner&&serverProvs[x])))||'none'}if(fb&&fb!=='none'&&fb!==prim&&(cfg.owner||ownKey(fb))&&e&&(e.error==='ai_error'||e.name==='AbortError')){r=await tryP(fb);st.textContent='Fallback ('+fb+') use hua'}else throw e}
+  ty.remove();if(!key&&!own&&!cfg.owner)S.set('pu',used+1);
+  const reply=r.reply||'Samajh nahi aaya, phir se bolo.';hist.push({role:'assistant',content:reply});add(reply,false,r.emotion);speak(reply,r.emotion,r.say);runAction(r.action)}
+ catch(e){ty.remove();setO();resume();const m=e&&e.error==='bad_key'?'License key galat hai.':e&&e.error==='slow_down'?'Thoda ruko, bahut tez messages ho rahe hain.':'Dikkat: '+((e&&(e.error||e.message))||'pata nahi')+(e&&e.detail?' ('+e.detail+')':'');st.textContent=m;add(m,false,false)}
+ busy=false}
+// ---- Sheets ----
+const SH={
+ apps:()=>[h('h3',{},'Apps kholo'),h('div',{cls:'grid'},APPS.map(a=>h('button',{cls:'b',textContent:a.n,on:{click:()=>{$('sheet').hidden=true;openApp(a)}}}))),h('p',{},'Ye Android Chrome mein intent se khulte hain. Na khule to app install nahi ya browser ne roka hai.')],
+ theme:()=>[h('h3',{},'Themes'),h('div',{cls:'grid'},Object.entries(TH).map(([k,v])=>h('button',{cls:'b'+(cfg.theme===k?' on':''),textContent:v[2],on:{click:()=>{cfg.theme=k;S.set('theme',k);applyTheme();openSheet('theme')}}}))),h('label',{},'Custom color  ',h('input',{type:'color',value:cfg.custom,on:{input:e=>{cfg.theme='custom';cfg.custom=e.target.value;S.set('custom',cfg.custom);S.set('theme','custom');applyTheme()}}}))],
+ mem:()=>[h('h3',{},'Chats & Memory'),h('label',{},h('input',{type:'checkbox',checked:cfg.save,style:'width:auto',on:{change:e=>{cfg.save=e.target.checked;S.set('save',cfg.save)}}}),' Chat history save karo ('+saved.length+' messages)'),h('button',{cls:'b',textContent:'Chat history saaf karo',on:{click:()=>{clearChats();openSheet('mem')}}}),h('label',{},h('input',{type:'checkbox',checked:cfg.memOn,style:'width:auto',on:{change:e=>{cfg.memOn=e.target.checked;S.set('memOn',cfg.memOn)}}}),' Memory on'),
+  h('p',{},'Ye sirf is phone/browser mein save hota hai (cloud memory nahi). Bol kar bhi: "Prisha, yaad rakhna ki …".'),
+  ...cfg.mem.map((m,i)=>h('div',{cls:'it'},h('span',{},m.t),h('button',{cls:'b',textContent:'✏️',on:{click:()=>{const v=prompt('Edit karo',m.t);if(v&&v.trim()){m.t=v.trim().slice(0,200);S.set('mem',cfg.mem);openSheet('mem')}}}}),h('button',{cls:'b',textContent:'🗑',on:{click:()=>{cfg.mem.splice(i,1);S.set('mem',cfg.mem);openSheet('mem')}}}))),
+  (()=>{const i=h('input',{placeholder:'Nayi baat jodo…',maxlength:200});return h('div',{cls:'it'},i,h('button',{cls:'b',textContent:'Save',on:{click:()=>{if(i.value.trim()){cfg.mem.push({t:i.value.trim(),d:Date.now()});S.set('mem',cfg.mem);openSheet('mem')}}}}))})(),
+  h('button',{cls:'b',textContent:'Saari memory saaf karo',on:{click:()=>{if(confirm('Saari memory delete karein?')){cfg.mem=[];S.set('mem',[]);openSheet('mem')}}}})],
+ prof:()=>{const n=h('input',{value:cfg.name,maxlength:30}),pv=h('div',{cls:'av',style:'width:100px;height:100px;margin:0 auto'});pv.style.backgroundImage='url('+(cfg.photo||'assets/face.jpg')+')';
+  const f=h('input',{type:'file',accept:'image/*',on:{change:e=>{const fl=e.target.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);cfg.photo=c.toDataURL('image/jpeg',.8);pv.style.backgroundImage='url('+cfg.photo+')';pv.textContent=''};im.src=rd.result};rd.readAsDataURL(fl)}}});
+  return[h('h3',{},'Profile'),pv,n,f,h('button',{cls:'b on',textContent:'Save profile',on:{click:()=>{cfg.name=n.value.trim().slice(0,30)||'Dost';S.set('name',cfg.name);S.set('photo',cfg.photo);render();$('sheet').hidden=true}}})]},
+   set:()=>{const bd=h('span',{cls:'bd'},'Check…'),ownk=cfg.prov!=='server'&&(SS.get('keys',{})[cfg.prov]||'');
+  if(cfg.prov!=='server'){bd.textContent=ownk?'Key saved':'Key chahiye';bd.classList.toggle('ok',!!ownk)}else ping().then(r=>{bd.textContent=r&&r.hasKey?'Ready':r?'Key missing':'Offline';bd.classList.toggle('ok',!!(r&&r.hasKey))});
+  const G=(a,b)=>h('div',{cls:'gh'},h('b',{},a),h('small',{},b)),R=(ic,t,sub,k,bg)=>h('button',{cls:'b rw',on:{click:()=>openSheet(k)}},h('i',{cls:'ic'},ic),h('span',{style:'flex:1;text-align:left'},h('b',{},t),h('br'),h('small',{},sub)),bg||'','›');
+  return[h('h3',{},'Settings'),G('AI SETTINGS','AI assistant configure karo'),R('🔑','Connections',cfg.prov==='server'?'Server (Claude) · license key':PROV[cfg.prov][0]+' · apni API key','conn',bd),R('🗣','Voice & language',cfg.vg+' · Voice '+(cfg.vn+1)+' · '+(+cfg.rate).toFixed(1)+'x','voice'),R('🧠','Chats & memory',cfg.mem.length+' memories · '+saved.length+' saved msgs','mem'),G('APP SETTINGS','Look aur behavior'),R('🎨','Look & feel',(TH[cfg.theme]||['','','Custom'])[2],'theme'),R('📱','Phone control','Apps, call/message draft, permissions','phone'),R('✧','Personality','Friendly, professional, teacher and more','personality'),G('ABOUT','App ki jaankari'),R('ℹ️','About PRISHA','Developers, version and app details','about'),R('🛡','Privacy & about','Data and privacy','privacy')]},
+  conn:()=>{const keys=SS.get('keys',{}),ps=h('p',{},''),sel=h('select',{on:{change:e=>{cfg.prov=e.target.value;S.set('prov',cfg.prov);openSheet('conn')}}},[['server','Server default (Claude + license/trial)'],['claude','Claude – meri apni API key'],['gemini','Google Gemini – meri apni key'],['groq','Groq – meri apni key']].map(([v,l])=>h('option',{value:v,selected:cfg.prov===v,textContent:l}))),out=[h('h3',{},'Connections'),h('label',{},'AI provider  ',sel)];
+  if(cfg.prov==='server'){const s=h('p',{},'Check ho raha hai…');ping().then(r=>{s.textContent=r?('Server: connected · API key: '+(r.hasKey?'set':'MISSING (Vercel env var daalo)')+' · Model: '+r.model):'Server tak pahunch nahi paaye'});
+   out.push(s,h('p',{},'Free trial: '+S.get('pu',0)+'/'+LIM+' messages use hue.'),h('label',{},'License key  ',h('input',{value:S.get('pk',''),placeholder:'PRISHA-XXXX',on:{change:e=>S.set('pk',e.target.value.trim())}})))}
+  else{const P=PROV[cfg.prov],ki=h('input',{type:'password',value:keys[cfg.prov]||'',placeholder:'API key yahan paste karo',autocomplete:'off'}),mi=h('input',{value:cfg.mdl[cfg.prov]||'',placeholder:'Model (khaali = '+P[1]+')'});
+   out.push(h('p',{},P[0]+' ki key yahan banao:'),h('a',{cls:'lk',href:P[2],target:'_blank',rel:'noopener',textContent:P[2].replace('https://','')+' ↗'}),ki,mi,
+    h('div',{cls:'row'},h('button',{cls:'b on',textContent:'Save',on:{click:()=>{const k=ki.value.trim();if(k&&!/^[\w\-.]{20,200}$/.test(k)){ps.textContent='Key ka format galat lag raha hai';return}keys[cfg.prov]=k;SS.set('keys',keys);cfg.mdl[cfg.prov]=mi.value.trim();S.set('mdl',cfg.mdl);ps.textContent=k?'Save ho gayi ✅':'Key hata di'}}}),h('button',{cls:'b',textContent:'Test connection',on:{click:async()=>{ps.textContent='Test ho raha hai…';try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'test',provider:cfg.prov,apiKey:ki.value.trim(),model:mi.value.trim()})}),j=await r.json();ps.textContent=r.ok?'✅ Connection chal raha hai':'❌ '+(j.detail||j.error)}catch(e){ps.textContent='❌ Server tak pahunch nahi paaye'}}}})),ps,
+    h('p',{},'⚠️ Key sirf is phone ke browser mein save hoti hai aur har message ke saath HTTPS se tumhare Vercel function ko jaati hai (server use save ya log nahi karta). Apni key kisi ko mat dikhana.'))}
+  return out},
+  phone:()=>{const p=h('p',{},'Permissions check ho rahi hain…');(async()=>{const L=[];try{const q=await navigator.permissions.query({name:'microphone'});L.push('Mic: '+q.state)}catch(e){L.push('Mic: browser se pata nahi')}L.push('Contacts picker: '+(navigator.contacts&&navigator.contacts.select?'available':'is browser mein nahi'));L.push('Notifications: '+('Notification' in window?Notification.permission:'nahi'));L.push('Voice recognition: '+(SR?'available':'nahi'));p.textContent=L.join(' · ')})();
+  return[h('h3',{},'Phone control'),h('p',{},'Apps kholo, call/message draft, reminder. Call ya Send hamesha tum khud dabate ho.'),h('div',{cls:'grid'},APPS.map(a=>h('button',{cls:'b',textContent:a.n,on:{click:()=>{$('sheet').hidden=true;openApp(a)}}}))),h('button',{cls:'b',textContent:'🔔 Notification allow karo',on:{click:()=>{if('Notification' in window)Notification.requestPermission().then(()=>openSheet('phone'))}}}),p,h('p',{},'Background ya lock-screen control ke liye Android native app chahiye (abhi nahi bana).')]},
+  about:()=>[h('div',{style:'text-align:center;padding:8px 0 12px'},h('div',{style:'font-size:30px;font-weight:850;letter-spacing:3px'},'PRISHA ',h('span',{style:'color:#b56aff'},'AI')),h('small',{},'YOUR PERSONAL AI ASSISTANT'),h('p',{style:'margin-top:12px'},'Built with passion in India 🇮🇳')),h('div',{cls:'card gl'},h('b',{},'PRISHA · AI nahi, ek Girlfriend hai'),h('p',{},'A voice-first AI assistant for chat, quick actions, language support, memory and everyday help. Talk or type in Hindi, Hinglish or English.')),h('h3',{},'DEVELOPERS'),h('div',{cls:'rw'},h('img',{src:'assets/founder.jpg',alt:'Ranvir Sah',style:'width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid var(--ac);box-shadow:0 0 12px color-mix(in srgb,var(--ac) 55%,transparent);flex:0 0 50px'}),h('span',{},h('b',{},'Ranvir Sah'),h('br'),h('small',{},'Founder of PRISHA'))),h('div',{cls:'rw'},h('img',{src:'assets/cofounder.jpg',alt:'Pinku Gupta',style:'width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid var(--ac);box-shadow:0 0 12px color-mix(in srgb,var(--ac) 55%,transparent);flex:0 0 50px'}),h('span',{},h('b',{},'Pinku Gupta'),h('br'),h('small',{},'Co-Founder of PRISHA'))),h('p',{},'Made for everyone · India'),h('button',{cls:'b',textContent:'Privacy & data details',on:{click:()=>openSheet('privacy')}})],
+  personality:()=>[h('h3',{},'Choose personality'),h('p',{},'Select the response style you prefer. Changes apply to future chats.'),...[
+    ['attitude','Attitude Queen','Confident, thode nakhre aur smart sass','👑'],
+    ['friendly','Friendly Companion','Warm, casual and encouraging','🌞'],
+    ['professional','Professional','Clear, concise and formal','💼'],
+    ['funny','Funny','Light-hearted and playful','😄'],
+    ['teacher','Teacher','Step-by-step explanations','🎓'],
+    ['developer','Developer','Technical and code-focused','💻'],
+    ['auto','Auto','Chooses a suitable style for the task','✦']
+  ].map(([v,n,d,ic])=>h('button',{cls:'b rw'+((S.get('persona','friendly')===v)?' on':''),on:{click:()=>{S.set('persona',v);openSheet('personality')} }},h('i',{cls:'ic'},ic),h('span',{style:'flex:1;text-align:left'},h('b',{},n),h('br'),h('small',{},d)),S.get('persona','friendly')===v?'✓':'›'))],
+  privacy:()=>[h('h3',{},'Privacy & about'),h('p',{},'• Tumhari baatein (aur memory) AI jawab ke liye Vercel server se tumhare chune hue provider (Claude, Gemini ya Groq) ko jaati hain.'),h('p',{},'• Hum awaaz record ya save nahi karte. Bolna browser ki speech recognition (Chrome/Google) sunti hai.'),h('p',{},'• Profile, memory, chat history, theme aur apni API key sirf is phone ke browser mein save hote hain.'),h('p',{},'• Mic sirf button dabane par chalta hai.'),h('p',{},'Prisha ek AI hai, insaan nahi. Version 2 · Owner: '+cfg.name),h('button',{cls:'b',textContent:'Saara local data delete karo',on:{click:()=>{if(confirm('Is phone se Prisha ka saara data (API key samet) delete karein?')){try{Object.keys(localStorage).filter(k=>k.startsWith('p_')).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}}}})],
+ voice:()=>{const pv=pickVoice();const sl=(k,mn,mx,lab)=>h('label',{},lab+' ',h('input',{type:'range',min:mn,max:mx,step:.05,value:cfg[k],on:{input:e=>{cfg[k]=+e.target.value;S.set(k,cfg[k])}}}));
+  return[h('h3',{},'Voice & language'),h('label',{},'Bhasha (sunne ke liye)  ',h('select',{on:{change:e=>{cfg.lang=e.target.value;S.set('lang',cfg.lang);openSheet('voice')}}},[['hi-IN','Hindi'],['en-IN','Hinglish / English India'],['en-US','English']].map(([v,l])=>h('option',{value:v,selected:cfg.lang===v,textContent:l})))),h('label',{},'Awaaz engine  ',h('select',{on:{change:e=>{cfg.eng=e.target.value;S.set('eng',cfg.eng);openSheet('voice')}}},[['phone','Phone ki awaaz (free)'],['gemini','Natural awaaz (Gemini TTS)']].map(([v,l])=>h('option',{value:v,selected:cfg.eng===v,textContent:l})))),
+  ...(cfg.eng==='gemini'?[h('div',{cls:'grid'},Object.entries(GV).map(([k,v])=>h('button',{cls:'b'+(cfg.gv===k?' on':''),textContent:'Voice '+k+' – '+v[0]+' ('+v[1]+')',on:{click:()=>{cfg.gv=k;S.set('gv',k);openSheet('voice')}}}))),h('p',{},'Natural awaaz ke liye Connections mein Gemini key daalo (ya server par GEMINI_API_KEY + license). Free tier ki limit hoti hai; na chale to phone awaaz apne aap lag jaati hai.')]:[]),
+  h('label',{},'Phone awaaz  ',h('select',{on:{change:e=>{cfg.vg=e.target.value;S.set('vg',cfg.vg);openSheet('voice')}}},['female','male'].map(g=>h('option',{value:g,selected:cfg.vg===g,textContent:g==='female'?'Female Voice':'Male Voice'})))),
+  h('div',{cls:'row'},[['👑 Queen Attitude',0,1.0,1.04,'A'],['🔥 Savage Tease',1,1.06,1.10,'B'],['✨ Royal Calm',2,0.93,0.97,'C']].map(([lbl,i,rt,pt,gv])=>h('button',{cls:'b'+(cfg.vn===i?' on':''),textContent:lbl,on:{click:()=>{cfg.vn=i;cfg.rate=rt;cfg.pitch=pt;cfg.gv=gv;S.set('vn',i);S.set('rate',rt);S.set('pitch',pt);S.set('gv',gv);openSheet('voice')}}}))),
+  sl('rate',.6,1.4,'Speed'),sl('pitch',.8,2,'Pitch'),h('p',{},pv.note||('Voice: '+(pv.v?pv.v.name:'default'))),
+  h('button',{cls:'b on',textContent:'🔊 Test voice',on:{click:()=>{unlockTTS();speak('Hii, main Prisha hoon. Meri awaaz mein thoda attitude hai, kaisi lagi?','attitude','हाय, मैं प्रिशा हूँ। मेरी आवाज़ में थोड़ा एटीट्यूड है, कैसी लगी?')}}}),
+  h('p',{},'Awaazein phone ki hoti hain; har Android par alag ho sakti hain.'),
+  
+  h('button',{cls:'b',textContent:'Chat saaf karo',on:{click:()=>{clearChats();$('sheet').hidden=true}}})]}};
+function clearChats(){saved=[];S.set('chat',[]);hist=[];log.replaceChildren()}
+const PROV={claude:['Claude (Anthropic)','claude-haiku-5-5','https://console.anthropic.com/settings/keys'],gemini:['Google Gemini','gemini-3.8-flash','https://aistudio.google.com/apikey'],groq:['Groq','openai/gpt-oss-20b','https://console.groq.com/keys']};
+async function ping(){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'ping'})});return r.ok?await r.json():null}catch(e){return null}}
+function openSheet(k){$('sb').replaceChildren(...SH[k]());$('sheet').hidden=false}
+const SCR=['splash','auth','home','voice','chat','settings','apikey','orbcolor','profile'];
+function show(v){const prev=SCR.find(x=>!$(x).hidden);SCR.forEach(x=>$(x).hidden=x!==v);$('xn').hidden=v!=='home';window.scrollTo(0,0);
+ if(prev==='voice'&&v!=='voice'&&on&&!hfKeep)stopAll();
+ if(v==='chat')log.scrollTop=log.scrollHeight;if(v==='apikey')loadApiScreen();if(v==='orbcolor')loadOrbScreen();if(v==='voice'&&!on)listen(false,false)}
+
+// ---- PRISHA v3: owner, providers, tools ----
+const OWN='/api/owner',J={'Content-Type':'application/json'};
+PROV.sarvam=['Sarvam AI','sarvam-m','https://dashboard.sarvam.ai'];
+const ownKey=p=>p==='server'?'':(SS.get('keys',{})[p]||'');
+function buildBody(msgs,mode,p){p=p||cfg.prov;const k=ownKey(p);return{messages:msgs,key:S.get('pk',''),provider:p==='server'?'':p,apiKey:k,model:(k||cfg.owner)?(cfg.mdl[p]||''):'',mode,persona:S.get('persona','friendly'),memory:cfg.memOn?cfg.mem.slice(-20).map(m=>m.t):[]}}
+async function aiOnce(prompt){const prim=cfg.prov,k=ownKey(prim),used=S.get('pu',0);
+ if(!cfg.owner&&prim!=='server'&&!k)throw{detail:'Pehle Settings → Add API Key mein key daalo'};
+ if(!cfg.owner&&!k&&!S.get('pk','')&&used>=LIM)throw{detail:'Free trial khatam; Premium mein license key daalo'};
+ const r=await fetch(API,{method:'POST',headers:J,body:JSON.stringify(buildBody([{role:'user',content:prompt.slice(0,1800)}],'gpt'))}),j=await r.json();if(!r.ok)throw j;
+ if(!cfg.owner&&!k&&!S.get('pk',''))S.set('pu',used+1);return j.reply}
+function regen(d){const u=[...hist].reverse().find(m=>m.role==='user');if(!u||busy)return;if(hist.length&&hist[hist.length-1].role==='assistant')hist.pop();d.remove();ask(u.content,true)}
+async function ownerCheck(){try{const r=await fetch(OWN),j=await r.json();cfg.owner=!!j.owner;cfg.ownCfg=!!j.configured}catch(e){cfg.owner=false}}
+async function ownerLogout(){try{await fetch(OWN,{method:'POST',headers:J,body:JSON.stringify({logout:true})})}catch(e){}cfg.owner=false;render()}
+function ownCard(){const c=$('ownCard');if(!c)return;c.replaceChildren(...(cfg.owner?[h('b',{},'👑 Owner Mode'),h('small',{},'Server ne verify kiya · Full access, unlimited use'),h('button',{cls:'b',textContent:'Logout',on:{click:ownerLogout}})]:[h('b',{},'Owner Mode'),h('small',{},'Sirf server-verified owner. Normal users activate nahi kar sakte.'),h('button',{cls:'b on',textContent:'Owner login',on:{click:()=>openSheet('ownerlogin')}})]))}
+$('acc').onclick=()=>cfg.owner?ownerLogout():openSheet('ownerlogin');
+$('invite').onclick=async()=>{const u=location.origin;try{if(navigator.share)await navigator.share({title:'PRISHA',text:'PRISHA — AI nahi, ek Girlfriend hai try karo',url:u});else{await navigator.clipboard.writeText(u);st.textContent='Link copy ho gaya'}}catch(e){}};
+// providers screen
+const PL=[['server','Server default','Vercel server ki key (trial / license / Owner)'],['gemini','Google Gemini','aistudio.google.com/apikey'],['groq','Groq','console.groq.com/keys'],['claude','Anthropic Claude','console.anthropic.com'],['sarvam','Sarvam AI','dashboard.sarvam.ai']];
+let selP='server',selO='earth';
+function loadApiScreen(){selP=cfg.prov;paintProv()}
+function paintProv(){const PI={server:'⚡',gemini:'G',groq:'G',claude:'A\\',sarvam:'S'};$('plist').replaceChildren(...PL.map(([k,n,d])=>h('button',{cls:selP===k?'on':'',on:{click:()=>{selP=k;paintProv()}}},h('i',{cls:'p-ico p-'+k,textContent:PI[k]||'✦'}),h('span',{},h('b',{},n),h('br'),h('small',{},d)),h('i',{cls:'rd'}))));
+ const o=selP!=='server';$('akey').parentElement.hidden=!o;$('amodel').hidden=!o;const MDLS={gemini:['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3-flash-preview'],groq:['openai/gpt-oss-20b','openai/gpt-oss-120b','qwen/qwen3.8-27b'],claude:['claude-haiku-5-5','claude-sonnet-5-5'],sarvam:['sarvam-m']};$('akey').value=ownKey(selP);const defM=PROV[selP]?PROV[selP][1]:'';$('amodel').value=cfg.mdl[selP]||defM;$('amodel').placeholder='Model (khaali = '+defM+')';const mc=$('amodel-chips');mc.hidden=!o;if(o){const list=MDLS[selP]||[];mc.replaceChildren(...list.map(m=>h('button',{type:'button',cls:($('amodel').value===m?'on':''),textContent:m,on:{click:()=>{$('amodel').value=m;mc.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.textContent===m))}}})));}
+ const al=$('akey-link'),pv=PROV[selP];if(o&&pv&&pv[2]){al.hidden=false;al.href=pv[2];al.textContent='🌐 '+pv[0]+' ki API key yahan banao ('+pv[2].replace('https://','')+') ↗';}else{al.hidden=true;}
+ $('afb').replaceChildren(...[['none','Fallback provider: none']].concat(PL.filter(x=>x[0]!=='server'&&x[0]!==selP).map(x=>[x[0],'Fallback: '+x[1]])).map(([v,l])=>h('option',{value:v,textContent:l,selected:cfg.fb===v})))}
+$('eye').onclick=()=>{const i=$('akey');i.type=i.type==='password'?'text':'password'};
+$('aremove').onclick=()=>{const k=SS.get('keys',{});delete k[selP];SS.set('keys',k);$('akey').value='';$('astat').textContent='Key hata di'};
+$('aconnect').onclick=async()=>{const o=$('astat'),k=$('akey').value.trim(),p=selP;
+ if(p!=='server'){if(!k&&!cfg.owner){o.textContent='Pehle API key paste karo';return}if(k&&!/^[\w\-.]{20,200}$/.test(k)){o.textContent='Key ka format galat lag raha hai';return}
+  const ks=SS.get('keys',{});if(k)ks[p]=k;SS.set('keys',ks);cfg.mdl[p]=$('amodel').value.trim();S.set('mdl',cfg.mdl)}
+ cfg.prov=p;S.set('prov',p);cfg.fb=$('afb').value;S.set('fb',cfg.fb);o.textContent='Test ho raha hai…';
+ try{if(p==='server'){const r=await ping();o.textContent=r&&r.hasKey?'✅ Server connected':'❌ Server par ANTHROPIC_API_KEY nahi mili'}
+  else{const r=await fetch(API,{method:'POST',headers:J,body:JSON.stringify({action:'test',provider:p,apiKey:k,model:$('amodel').value.trim()})}),j=await r.json();o.textContent=r.ok?'✅ Connected':'❌ '+(j.detail||j.error)}}catch(e){o.textContent='❌ Server tak pahunch nahi paaye'}};
+// orb colour screen
+function loadOrbScreen(){selO=cfg.orb;paintO()}
+function paintO(){$('ogrid').replaceChildren(...[['earth','Earth Halo'],['circuit','AI Circuit'],['wave','Particle'],['blue','Blue Plasma'],['white','Electric'],['prism','Cosmic'],['ribbon','Chrome'],['rose','Neon Swirl']].map(([k,n])=>h('button',{cls:selO===k?'on':'',on:{click:()=>{selO=k;paintO()}}},h('img',{src:ORBS[k],alt:n}),n)))}
+$('oapply').onclick=()=>{cfg.orb=selO;S.set('orb',selO);render();st.textContent='Orb color lag gaya'};
+document.querySelectorAll('[data-oc]').forEach(b=>b.onclick=()=>{cfg.orb=b.dataset.oc;S.set('orb',cfg.orb);render()});
+$('vcancel').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}if(au){au.pause();au=null}stopAll();show('home')};
+$('cmic').onclick=()=>on&&!wake?stopAll():listen(false,true);
+$('hmic').onclick=()=>show('voice');
+$('hf').onsubmit=e=>{e.preventDefault();unlockTTS();const v=$('hq').value.trim();$('hq').value='';if(v)ask(v)};
+for(let i=0;i<30;i++)$('wave').append(h('i',{style:'animation-delay:'+(i*53%700)+'ms;animation-duration:'+(600+i*37%500)+'ms'}));
+// YouTube + alarm + phone settings
+APPS.push({k:'wifi',n:'Wi-Fi settings',re:/wi-?fi|वाई-?फाई/,u:'intent:#Intent;action=android.settings.WIFI_SETTINGS;end'},{k:'bluetooth',n:'Bluetooth settings',re:/bluetooth|ब्लूटूथ/,u:'intent:#Intent;action=android.settings.BLUETOOTH_SETTINGS;end'},{k:'settings',n:'Phone Settings',re:/settings|सेटिंग/,u:'intent:#Intent;action=android.settings.SETTINGS;end'});
+function ytQuery(q){const s=q.toLowerCase();
+ const hasYT=/youtube|you tube|yutub|यूट्यूब|यू ट्यूब/.test(s);
+ const hasSong=/\b(gaana|gana|song|songs|music|dj|track)\b|गाना|गीत|म्यूजिक/.test(s);
+ const hasAct=/search|serch|khoj|dhund|dhoond|chala|baja|laga|sunao|play|dekh|सर्च|खोज|ढूंढ|ढूँढ|चला|बजा|लगा|सुना|देख/.test(s);
+ if(!hasAct||(!hasYT&&!hasSong))return '';
+ const r=q.replace(/(you ?tube|yutub|यूट्यूब|यू ट्यूब)/ig,' ').replace(/\b(par|pe|mein|me|search|serch|karo|kar|do|dhundo|dhoondo|khojo|chalao|chala|bajao|baja|lagao|laga|sunao|play|dekho|dikhao|video|videos|gaana|gana|song|songs|music|koi|ek|ko|ka|ki|open|kholo|and|aur)\b/ig,' ').replace(/(पर|में|सर्च|करो|कर|दो|खोजो|ढूंढो|चलाओ|चला|बजाओ|बजा|लगाओ|लगा|सुनाओ|देखो|दिखाओ|वीडियो|गाना|गीत|म्यूजिक|कोई|एक|को|का|की|खोलो)/g,' ').replace(/\s+/g,' ').trim();
+ return r.length>1?r.slice(0,100):(hasSong?'latest hindi songs':'')}
+async function openYT(q){
+ const f='https://m.youtube.com/results?search_query='+encodeURIComponent(q);
+ const u='intent://www.youtube.com/results?search_query='+encodeURIComponent(q)+'#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url='+encodeURIComponent(f)+';end';
+ say('YouTube par "'+q+'" laga rahi hoon, main yahin sun rahi hoon.','khush');
+ const c=$('card');
+ c.replaceChildren(h('div',{cls:'gl card'},h('b',{},'▶ YouTube par dhoondh rahi hoon…'),h('p',{},q)));
+ log.append(h('a',{cls:'m lk',href:u,target:'_blank',rel:'noopener',textContent:'▶ YouTube: '+q+' ↗'}));
+ log.scrollTop=log.scrollHeight;
+ let ids=[];
+ try{const r=await fetch(API,{method:'POST',headers:J,body:JSON.stringify({action:'yt_search',query:q})});const d=await r.json();if(d&&Array.isArray(d.videoIds)&&d.videoIds.length)ids=d.videoIds;else if(d&&d.videoId)ids=[d.videoId]}catch(e){}
+ if(!ids.length){
+  c.replaceChildren(h('div',{cls:'gl card'},h('b',{},'▶ YouTube: '+q.slice(0,32)),h('p',{},'Video seedha embed nahi ho paya, neeche se chalao:'),h('div',{cls:'row'},h('a',{cls:'b on',href:u,target:'_blank',rel:'noopener',style:'text-align:center;text-decoration:none',textContent:'▶ YouTube App mein chalao ↗'}),h('button',{cls:'b',type:'button',textContent:'✕ Band',on:{click:()=>c.replaceChildren()}}))));
+  return;
+ }
+ let i=0;
+ const emb=id=>'https://www.youtube.com/embed/'+encodeURIComponent(id)+'?autoplay=1&playsinline=1&rel=0';
+ const fr=h('iframe',{src:emb(ids[0]),allow:'autoplay; encrypted-media; picture-in-picture',allowFullscreen:true});
+ const acts=[h('a',{cls:'b',href:u,target:'_blank',rel:'noopener',style:'padding:5px 9px;font-size:11px;text-decoration:none',textContent:'App ↗'}),h('button',{cls:'b',type:'button',style:'padding:5px 9px;font-size:11px',textContent:'✕ Band',on:{click:()=>c.replaceChildren()}})];
+ const nextFn=()=>{if(ids.length>1){i=(i+1)%ids.length;fr.src=emb(ids[i])}};
+ window.__ytNext=ids.length>1?nextFn:null;
+ window.__ytStop=()=>{window.__ytNext=null;window.__ytStop=null;c.replaceChildren()};
+ if(ids.length>1)acts.unshift(h('button',{cls:'b',type:'button',style:'padding:5px 9px;font-size:11px',textContent:'⏭ Skip / Next',on:{click:nextFn}}));
+ c.replaceChildren(h('div',{cls:'yt-box'},fr,h('div',{cls:'yt-bar'},h('b',{},'▶ '+q.slice(0,24)),h('div',{style:'display:flex;gap:6px'},...acts))));
+}
+function setAlarm(hr,mi,t){if(!(hr>=0&&hr<=23&&mi>=0&&mi<=59))return;const hm=String(hr).padStart(2,'0')+':'+String(mi).padStart(2,'0');
+ if(!confirm('Alarm '+hm+' ke liye Clock app kholun?\n'+(t||'')+'\n(Alarm Clock app mein tum khud confirm karoge)'))return;
+ const u='intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR='+hr+';i.android.intent.extra.alarm.MINUTES='+mi+';S.android.intent.extra.alarm.MESSAGE='+encodeURIComponent(t||'PRISHA alarm')+';end';
+ log.append(h('a',{cls:'m lk',href:u,textContent:'⏰ Alarm '+hm+' – Clock app kholo ↗'}));log.scrollTop=log.scrollHeight;if(window.top===window)location.href=u}
+// tool sheets
+const tool=(title,desc,ph,mk,extra)=>()=>{const ta=h('textarea',{rows:5,placeholder:ph}),out=h('div',{cls:'m',style:'white-space:pre-wrap;max-width:100%'}),go=h('button',{cls:'b on',textContent:'Run'});
+ go.onclick=async()=>{const v=ta.value.trim();if(!v)return;out.textContent='Bata rahi hoon…';try{out.textContent=await aiOnce(mk(v))}catch(e){out.textContent='Dikkat: '+((e&&(e.detail||e.error||e.message))||'pata nahi')}};
+ return[h('h3',{},title),h('p',{},desc),...(extra?extra():[]),ta,go,out,h('button',{cls:'b',textContent:'📋 Copy',on:{click:()=>navigator.clipboard&&navigator.clipboard.writeText(out.textContent)}})]};
+let TL='Hindi';const gl=(t,u)=>h('a',{cls:'lk',href:u,target:'_blank',rel:'noopener',textContent:t+' ↗'});
+Object.assign(SH,{
+ search:()=>{const b=tool('AI Search','AI se jawab (live web search nahi). Web par dekhne ke liye Google link bhi milega.','Kya jaanna hai?',v=>'Answer concisely and accurately: '+v+'. If unsure, say so.',null)(),i=b[2];return[...b,h('button',{cls:'b',textContent:'🔎 Google par kholo',on:{click:()=>{const v=i.value.trim();if(v)window.open('https://www.google.com/search?q='+encodeURIComponent(v.slice(0,100)),'_blank','noopener')}}})]},
+ image:()=>[h('h3',{},'Image Generator'),h('p',{},'⚙ Configuration required: image-generation provider (jaise Gemini image / Stability) abhi connect nahi hai, isliye asli image nahi ban sakti.'),...tool('Image prompt helper','Idea likho; main ek achha image prompt bana dungi jo kisi image tool mein use ho sake.','Kaisi image chahiye?',v=>'Write one detailed, vivid image-generation prompt (English) for: '+v)()],
+ translate:tool('Translate (हिंदी)','Text paste karo, bhasha chuno.','Translate karne wala text…',v=>'Translate the following text to '+TL+'. Output only the translation:\n'+v,()=>[h('select',{on:{change:e=>TL=e.target.value}},['Hindi','English','Hinglish (Roman Hindi)','Marathi','Bengali','Tamil','Telugu','Gujarati'].map(x=>h('option',{value:x,textContent:x,selected:x===TL})))]),
+ yts:tool('YouTube Summarizer','Video ka transcript ya text paste karo. (Sirf link se transcript lena abhi configure nahi hai.)','Transcript / text yahan paste karo…',v=>'Summarize this YouTube video transcript/text in clear bullet points with key takeaways. If the input is only a URL, say you cannot fetch it and ask the user to paste the transcript.\n'+v),
+ tools:()=>[h('h3',{},'Smart Tools'),h('div',{cls:'grid'},[h('button',{cls:'b',textContent:'⏰ Reminder',on:{click:()=>{const m=+prompt('Kitne minute baad? (1-1440)','10');if(m>=1&&m<=1440)setReminder(m,prompt('Kis baare mein?','')||'')}}}),h('button',{cls:'b',textContent:'⏰ Alarm',on:{click:()=>{const v=(prompt('Alarm time (HH:MM, 24 ghanta)','07:00')||'').match(/^(\d{1,2}):(\d{2})$/);if(v)setAlarm(+v[1],+v[2],prompt('Label?','')||'')}}}),h('button',{cls:'b',textContent:'📱 Open Apps',on:{click:()=>openSheet('apps')}}),h('button',{cls:'b',textContent:'📝 Summarize',on:{click:()=>openSheet('yts')}}),h('button',{cls:'b',textContent:'📚 Study tips',on:{click:()=>{$('sheet').hidden=true;ask('Mujhe 3 study tips do')}}}),h('button',{cls:'b',textContent:'📞 Call / Message',on:{click:()=>{$('sheet').hidden=true;showCard({type:'draft_message',text:''});show('chat')}}})]),h('p',{},'Reminder tab tak chalta hai jab tak page khula ho. Alarm Clock app kholta hai; set hua ya nahi wo Clock app mein dikhega.')],
+ news:()=>[h('h3',{},'News Update'),h('p',{},'⚙ Configuration required: News API abhi connect nahi hai, isliye app ke andar live headlines nahi aate.'),gl('Google News India (Hindi)','https://news.google.com/?hl=hi&gl=IN&ceid=IN:hi'),gl('Google News India (English)','https://news.google.com/?hl=en-IN&gl=IN&ceid=IN:en')],
+ more:()=>[h('h3',{},'More Tools'),h('div',{cls:'grid'},[['🧠 Memory','mem'],['🎨 Themes','theme'],['✧ Personality','personality'],['📱 Phone control','phone'],['📲 Apps','apps'],['🔊 Voice','voice'],['🎬 Video Studio','video']].map(([t,k])=>h('button',{cls:'b',textContent:t,on:{click:()=>openSheet(k)}})))],
+ premium:()=>[h('h3',{},'PRISHA Plans & Subscription'),h('div',{cls:'x-card gl'+(cfg.owner?' own':'')},h('b',{},cfg.owner?'👑 Owner Mode Active':'Current Plan: '+(S.get('pk','')?'Monthly Pro (License Key)':'Free Trial ('+S.get('pu',0)+'/'+LIM+' msgs)')),h('small',{},cfg.owner?'Tumhare liye unlimited access (free forever).':'Users ke liye Monthly Plan: ₹199/month · Unlimited Chat & Natural Voice')),h('p',{},'⚙ Online payment gateway (Razorpay/Play Billing) app launch par connect hoga. Abhi users ko License Key de sakte ho:'),h('label',{},'License key  ',h('input',{value:S.get('pk',''),placeholder:'PRISHA-XXXX',on:{change:e=>{S.set('pk',e.target.value.trim());render()}}}))],
+ help:()=>[h('h3',{},'Help & Support'),h('p',{},'• Mic ya awaaz na chale: Chrome mein kholo, mic permission allow karo, phone mein Hindi text-to-speech install karo.'),h('p',{},'• AI jawab na aaye: Settings → Add API Key → Connect API se test karo.'),h('p',{},'• Jarvis limits: YouTube ka "Skip Ads" apne aap dabana aur call aane par "uthao ya nahi" poochna website se nahi ho sakta; iske liye Android native app + permissions chahiye. PRISHA ads bypass nahi karti.'),h('p',{},'Support contact abhi configure nahi hai.')],
+ ownerlogin:()=>{const i=h('input',{type:'password',placeholder:'Owner passphrase',autocomplete:'off'}),o=h('p',{},'');return[h('h3',{},'Owner login'),h('p',{},'Passphrase server par verify hota hai (Vercel env var). Browser mein save nahi hota.'),i,h('button',{cls:'b on',textContent:'Login',on:{click:async()=>{o.textContent='Check ho raha hai…';try{const r=await fetch(OWN,{method:'POST',headers:J,body:JSON.stringify({passphrase:i.value})}),j=await r.json();i.value='';if(r.ok&&j.owner){cfg.owner=true;render();$('sheet').hidden=true}else o.textContent=r.status===401?'Galat passphrase':(j.detail||j.error||'Error')}catch(e){o.textContent='Server tak pahunch nahi paaye'}}}}),o]},
+ about:()=>[h('div',{style:'text-align:center;padding:8px 0 12px'},h('div',{style:'font-size:30px;font-weight:850;letter-spacing:3px'},'PRISHA ',h('span',{style:'color:#b56aff'},'AI')),h('small',{},'YOUR PERSONAL AI ASSISTANT'),h('p',{style:'margin-top:12px'},'Made with ❤️ in India 🇮🇳')),h('div',{cls:'card gl'},h('b',{},'PRISHA · AI nahi, ek Girlfriend hai'),h('p',{},'Companion, Jarvis aur GPT mode wala voice-first AI assistant. Hindi, Hinglish aur English.')),h('h3',{},'FOUNDERS'),h('div',{cls:'rw'},h('img',{src:'assets/founder.jpg',alt:'Ranvir Sah',style:'width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid var(--ac);box-shadow:0 0 12px color-mix(in srgb,var(--ac) 55%,transparent);flex:0 0 50px'}),h('span',{},h('b',{},'Ranvir Sah'),h('br'),h('small',{},'Founder'))),h('div',{cls:'rw'},h('img',{src:'assets/cofounder.jpg',alt:'Pinku Gupta',style:'width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid var(--ac);box-shadow:0 0 12px color-mix(in srgb,var(--ac) 55%,transparent);flex:0 0 50px'}),h('span',{},h('b',{},'Pinku Gupta'),h('br'),h('small',{},'Co-Founder'))),h('button',{cls:'b',textContent:'Privacy & data details',on:{click:()=>openSheet('privacy')}})],
+ privacy:()=>[h('h3',{},'Privacy & Security'),h('p',{},'• Tumhari baatein aur memory AI jawab ke liye Vercel function se tumhare chune hue provider (Claude, Gemini, Groq ya Sarvam) ko jaati hain.'),h('p',{},'• Hum awaaz record ya save nahi karte; bolna browser ki speech recognition (Chrome/Google) sunti hai.'),h('p',{},'• Profile, memory, chat history aur theme is phone ke localStorage mein hain. Tumhari API key sirf is tab ke session mein rehti hai.'),h('p',{},'• Mic sirf button ya Voice screen kholne par chalta hai.'),h('p',{},'PRISHA ek AI hai, insaan nahi.'),h('button',{cls:'b',textContent:'Saara local data delete karo',on:{click:()=>{if(confirm('Is phone se PRISHA ka saara data delete karein?')){try{Object.keys(localStorage).filter(k=>k.startsWith('p_')).forEach(k=>localStorage.removeItem(k));sessionStorage.clear()}catch(e){}location.reload()}}}})]
+});
+delete SH.set;delete SH.conn;
+// ---- Video Studio: text -> typography video (canvas + MediaRecorder) ----
+const VST={poster:{n:'Brand poster',bg:['#fbf1e4','#f7dcc8'],fg:'#1a1a1a',ac:'#d11f2e',w:'800'},neon:{n:'Neon',bg:['#0b0620','#26104d'],fg:'#ffffff',ac:'#ff4dcc',w:'800'},gold:{n:'Gold on black',bg:['#0a0a0a','#1c1608'],fg:'#f6ecd0',ac:'#ffc23d',w:'700'},mini:{n:'Minimal',bg:['#ffffff','#eef0f4'],fg:'#101828',ac:'#6d28d9',w:'700'}};
+const VSZ={reels:[720,1280,'Reels 9:16'],square:[720,720,'Square 1:1'],yt:[1280,720,'YouTube 16:9']};
+function vsWrap(x,txt,maxW){const ws=txt.split(/\s+/).filter(Boolean),L=[];let cur='';for(const w of ws){const t=cur?cur+' '+w:w;if(x.measureText(t).width>maxW&&cur){L.push(cur);cur=w}else cur=t}if(cur)L.push(cur);return L}
+function vsFrame(x,W,H,S,sc,per,t,mark){
+ const i=Math.min(sc.length-1,Math.floor(t/per)),u=t-i*per,g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,S.bg[0]);g.addColorStop(1,S.bg[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
+ const gl=x.createRadialGradient(W*(.3+.4*Math.sin(t*.6)),H*.35,0,W*.5,H*.4,W*.9);gl.addColorStop(0,S.ac+'33');gl.addColorStop(1,S.ac+'00');x.fillStyle=gl;x.fillRect(0,0,W,H);
+ const txt=sc[i],fs=Math.round(Math.min(W,H)*(W>H?.1:.095));x.font=S.w+' '+fs+'px "Noto Sans Devanagari",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
+ const lines=vsWrap(x,txt,W*.82),lh=fs*1.25,y0=H/2-(lines.length-1)*lh/2,big=txt.split(/\s+/).filter(Boolean).reduce((a,b)=>b.length>a.length?b:a,'');let k=0;
+ lines.forEach((ln,li)=>{const ws=ln.split(' '),sp=x.measureText(' ').width,tw=ws.reduce((a,w)=>a+x.measureText(w).width,0)+sp*(ws.length-1);let px=W/2-tw/2;
+  ws.forEach(w=>{const wd=x.measureText(w).width,p=Math.max(0,Math.min(1,(u-k*.22)/.35)),e=1-Math.pow(1-p,3);k++;
+   x.save();x.globalAlpha=e;x.translate(px+wd/2,y0+li*lh+(1-e)*fs*.4);x.scale(.8+.2*e,.8+.2*e);x.fillStyle=w===big?S.ac:S.fg;x.fillText(w,0,0);x.restore();px+=wd+sp})});
+ x.globalAlpha=1;x.fillStyle=S.ac;x.fillRect(0,H-8,W*Math.min(1,t/(sc.length*per)),8);
+ if(mark){x.font='700 '+Math.round(fs*.32)+'px system-ui,sans-serif';x.textAlign='right';x.fillStyle=S.fg+'aa';x.fillText(mark,W-24,H-34)}}
+SH.video=()=>{let size='reels',style='poster',per=2.5,music=null,rec=null,raf=0;
+ const ta=h('textarea',{rows:5,maxLength:600,placeholder:'Ek line likho. Har nayi line ek scene banegi.\nJaise:\nEk line likhi\nAur wo video ban gayi'}),topic=h('input',{placeholder:'Topic (AI se script banwane ke liye)',maxLength:80}),
+  cv=h('canvas',{width:720,height:1280,style:'width:100%;max-width:300px;margin:auto;border-radius:18px;border:1px solid #ffffff22;display:block'}),msg=h('p',{},''),prog=h('p',{},''),out=h('div',{}),
+  lab=h('label',{},'Har scene: '+per+'s'),wm=h('input',{type:'checkbox',checked:true,style:'width:auto'});
+ const scenes=()=>{const s=ta.value.split(/\n+/).map(v=>v.trim()).filter(Boolean).slice(0,12);return s.length?s:['Ek line likho','Aur wo video ban jaye']};
+ function draw0(){const[W,H]=VSZ[size];cv.width=W;cv.height=H;cv.style.maxWidth=W>H?'100%':'300px';vsFrame(cv.getContext('2d'),W,H,VST[style],scenes(),per,Math.min(per*.9,1.4),'PRISHA')}
+ const chips=(o,get,set)=>h('div',{cls:'row'},Object.entries(o).map(([k,v])=>h('button',{cls:'b'+(get()===k?' on':''),textContent:v[2]||v.n,on:{click:e=>{set(k);e.target.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===e.target));draw0()}}})));
+ const sl=h('input',{type:'range',min:1.5,max:5,step:.5,value:per,on:{input:e=>{per=+e.target.value;lab.textContent='Har scene: '+per+'s';draw0()}}}),
+  mf=h('input',{type:'file',accept:'audio/*',on:{change:e=>{music=e.target.files[0]||null}}}),
+  ai=h('button',{cls:'b',textContent:'✨ AI se script banao',on:{click:async()=>{const t=topic.value.trim();if(!t){msg.textContent='Pehle topic likho';return}msg.textContent='Script ban rahi hai…';try{const r=await aiOnce('Write 5 short punchy lines (max 8 words each) in simple Hinglish (Roman Hindi) for a motivational typography reel about: '+t+'. Output only the lines, one per line, no numbering.');ta.value=r.replace(/^[\s\d.\-*•]+/gm,'').trim();msg.textContent='';draw0()}catch(e){msg.textContent='Dikkat: '+((e&&(e.detail||e.error||e.message))||'pata nahi')}}}}),
+  btn=h('button',{cls:'b on',textContent:'🎬 Video banao'});
+ btn.onclick=async()=>{if(rec)return;if(!window.MediaRecorder||!cv.captureStream){msg.textContent='Is browser mein video export nahi chalta. Chrome use karo.';return}
+  msg.textContent='';const sc=scenes(),total=sc.length*per,x=cv.getContext('2d'),W=cv.width,H=cv.height,S=VST[style],mk=wm.checked?'PRISHA':'',stream=cv.captureStream(30);let ac=null,src=null;
+  try{if(music){ac=new(window.AudioContext||window.webkitAudioContext)();const buf=await ac.decodeAudioData(await music.arrayBuffer());src=ac.createBufferSource();src.buffer=buf;const d=ac.createMediaStreamDestination();src.connect(d);stream.addTrack(d.stream.getAudioTracks()[0])}}catch(e){msg.textContent='Music file nahi chali, bina music ke bana rahi hoon.';ac=null;src=null}
+  const mt=['video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'',chunks=[];
+  rec=new MediaRecorder(stream,mt?{mimeType:mt,videoBitsPerSecond:4e6}:{videoBitsPerSecond:4e6});rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  rec.onstop=()=>{cancelAnimationFrame(raf);const ty=rec.mimeType||mt||'video/webm',ext=ty.includes('mp4')?'mp4':'webm',url=URL.createObjectURL(new Blob(chunks,{type:ty}));rec=null;btn.disabled=false;prog.textContent='';
+   out.replaceChildren(h('video',{src:url,controls:true,playsInline:true,style:'width:100%;max-width:300px;margin:auto;display:block;border-radius:14px'}),h('a',{cls:'lk',href:url,download:'prisha-video-'+Date.now()+'.'+ext,textContent:'⬇ Download ('+ext+')'}))};
+  btn.disabled=true;out.replaceChildren();rec.start(200);if(src)src.start();const t0=performance.now();
+  (function loop(){const t=(performance.now()-t0)/1000;vsFrame(x,W,H,S,sc,per,Math.min(t,total-.01),mk);prog.textContent='Ban rahi hai… '+Math.min(100,Math.round(100*t/total))+'%';if(t<total+.4)raf=requestAnimationFrame(loop);else{rec.stop();if(ac)ac.close()}})()};
+ setTimeout(draw0,0);
+ return[h('h3',{},'🎬 Video Studio'),h('p',{},'Text likho, style chuno, typography video banao. Music aapki apni file hoti hai; copyright ka dhyan rakho.'),topic,ai,ta,h('label',{},'Size'),chips(VSZ,()=>size,k=>size=k),h('label',{},'Style'),chips(VST,()=>style,k=>style=k),lab,sl,h('label',{},'Music (optional)  ',mf),h('label',{},wm,' Watermark “PRISHA”'),cv,btn,prog,msg,out]};
+
+// ---- Wiring ----
+$('x').onclick=()=>$('sheet').hidden=true;
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>b.dataset.s==='chat'?show('chat'):openSheet(b.dataset.s));
+document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>['chat','voice'].includes(b.dataset.act)?show(b.dataset.act):openSheet(b.dataset.act));
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{cfg.mode=b.dataset.m;S.set('mode',cfg.mode);greeted=false;render();st.textContent='Mode: '+b.textContent.trim()});
+$('hey').onclick=()=>on&&wake?stopAll():listen(true,false);
+$('tap').onclick=()=>on&&!wake?stopAll():listen(false,true);
+$('stop').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}if(au){au.pause();au=null}stopAll()};
+$('f').onsubmit=e=>{e.preventDefault();unlockTTS();const v=$('t').value.trim();$('t').value='';ask(v)};
+addEventListener('online',render);addEventListener('offline',render);
+applyTheme();restoring=true;saved.forEach(m=>add(m.t,m.me,m.me?undefined:m.e,m.ts));restoring=false;hist=saved.slice(-8).map(m=>({role:m.me?'user':'assistant',content:m.t}));
+render();show('splash');ownerCheck().then(render);setTimeout(()=>{if(!$('splash').hidden)show(S.get('session',null)?'home':'auth')},1900);
+if(!saved.length)add('Namaste! Main PRISHA hoon. Companion, Jarvis ya GPT mode chuno aur baat shuru karo.',false,false);
+
+// ---- Auth (Sign in / Create account) ----
+let authMode='ca';
+function setAuthMode(m){
+  authMode=m;
+  $('tab-si').classList.toggle('on',m==='si');
+  $('tab-ca').classList.toggle('on',m==='ca');
+  $('auth-name-wrap').hidden=(m==='si');
+  $('auth-btn').textContent=(m==='si'?'Sign in':'Create account');
+  $('auth-err').textContent='';
+}
+$('tab-si').onclick=()=>setAuthMode('si');
+$('tab-ca').onclick=()=>setAuthMode('ca');
+$('auth-form').onsubmit=e=>{
+  e.preventDefault();
+  const em=$('auth-email').value.trim().toLowerCase(),pw=$('auth-pass').value,nm=$('auth-name').value.trim();
+  const users=S.get('users',{});
+  if(authMode==='ca'){
+    if(!nm){$('auth-err').textContent='Please enter your name.';return}
+    users[em]={name:nm,pw:btoa(unescape(encodeURIComponent(pw)))};
+    S.set('users',users);
+    S.set('session',{email:em,name:nm});
+    cfg.name=nm;S.set('name',nm);render();show('home');
+  }else{
+    const u=users[em];
+    if(!u||u.pw!==btoa(unescape(encodeURIComponent(pw)))){
+      $('auth-err').textContent='Invalid email or password.';return;
+    }
+    S.set('session',{email:em,name:u.name});
+    cfg.name=u.name;S.set('name',u.name);render();show('home');
+  }
+};
+
+
+// ---- Hands-Free & Orb Tap ----
+let hfKeep=false;
+function syncHF(){
+  const onAll=on&&!once;
+  $('hf-voice').classList.toggle('on',onAll&&!wake);
+  $('hf-voice').textContent=(onAll&&!wake)?'🎙 Hands-Free: ON':'🎙 Hands-Free: OFF';
+  $('hf-home').classList.toggle('on',onAll&&hfKeep);
+  $('hf-home').textContent=(onAll&&hfKeep)?'🎙 Hands-Free Mode: ON (Sun rahi hoon)':'🎙 Hands-Free Mode: OFF';
+  $('hf-wake').classList.toggle('on',onAll&&wake);
+  $('hf-wake').textContent=(onAll&&wake)?'👂 Hey Prisha: ON':'👂 Hey Prisha: OFF';
+}
+const _origRender=render;
+render=function(){_origRender();syncHF()};
+$('hf-voice').onclick=()=>{if(on&&!wake){hfKeep=false;stopAll()}else{hfKeep=true;listen(false,false)}};
+$('hf-wake').onclick=()=>{if(on&&wake){hfKeep=false;stopAll()}else{hfKeep=true;listen(true,false)}};
+$('hf-home').onclick=()=>{if(on&&hfKeep){hfKeep=false;stopAll()}else{hfKeep=true;listen(false,false)}};
+$('orb').onclick=()=>{if(on){hfKeep=false;stopAll()}else{hfKeep=true;listen(false,false)}};
+syncHF();
+
+</script></body></html>
