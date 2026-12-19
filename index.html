@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#05020d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kalam:wght@400;700&family=Oswald:wght@600;700&family=Playfair+Display:wght@700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <title>PRISHA – AI nahi, ek Girlfriend hai</title>
@@ -605,6 +605,7 @@ input,select,textarea{
     <div class="vb">
       <button data-v="chat">⌨ Keyboard</button>
       <button class="conn" data-v="apikey">🔌 API Connect</button>
+      <button id="vcallbtn">📞 Prisha Call</button>
       <button id="vcancel">✕ Cancel</button>
     </div>
     <small class="c">Page khula aur screen on ho tab tak sunti hoon (browser background mein nahi sun sakta).</small>
@@ -749,7 +750,18 @@ input,select,textarea{
 const $=id=>document.getElementById(id);
 const h=(t,p={},...k)=>{const e=document.createElement(t);for(const x in p){if(x==='on')for(const v in p.on)e.addEventListener(v,p.on[v]);else if(x==='cls')e.className=p[x];else if(x in e)e[x]=p[x];else e.setAttribute(x,p[x])}k.flat().forEach(c=>e.append(c));return e};
 const S={get(k,d){try{const v=localStorage.getItem('p_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('p_'+k,JSON.stringify(v))}catch(e){}}};
-const API='/api/chat',LIM=10,log=$('log'),st={set textContent(v){$('status').textContent=v;$('cst').textContent=v},get textContent(){return $('status').textContent}},orb=$('orb');
+const TRIAL_DAYS=7,DAILY_LIM=25;
+function trialInfo(){
+ let st0=S.get('tstart',0);if(!st0){st0=Date.now();S.set('tstart',st0)}
+ const today=new Date().toISOString().slice(0,10);
+ let td=S.get('tday',''),du=S.get('dused',0);
+ if(td!==today){td=today;du=0;S.set('tday',td);S.set('dused',0)}
+ const elapsed=Math.floor((Date.now()-st0)/86400000);
+ const left=Math.max(0,TRIAL_DAYS-elapsed);
+ return{left,usedDay:du,expired:elapsed>=TRIAL_DAYS,dailyHit:du>=DAILY_LIM};
+}
+function bumpTrialUse(){const ti=trialInfo();S.set('dused',ti.usedDay+1);S.set('pu',S.get('pu',0)+1);}
+const API='/api/chat',LIM=25,log=$('log'),st={set textContent(v){$('status').textContent=v;$('cst').textContent=v},get textContent(){return $('status').textContent}},orb=$('orb');
 const SS={get(k,d){try{const v=sessionStorage.getItem('p_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{sessionStorage.setItem('p_'+k,JSON.stringify(v))}catch(e){}}};try{localStorage.removeItem('p_keys')}catch(e){}
 const cfg={owner:false,orb:S.get('orb','earth'),fb:S.get('fb','none'),mode:(m=>m==='girlfriend'?'companion':m==='auto'?'jarvis':m)(S.get('mode','companion')),theme:S.get('theme','neon'),custom:S.get('custom','#b44cff'),name:S.get('name','Dost'),photo:S.get('photo',''),mem:S.get('mem',[]),memOn:S.get('memOn',true),vg:S.get('vg','female'),vn:S.get('vn',0),rate:S.get('rate',1),pitch:S.get('pitch',1.05),lang:S.get('lang','hi-IN'),save:S.get('save',true),prov:S.get('prov','server'),mdl:S.get('mdl',{}),eng:S.get('eng','gemini'),gv:S.get('gv','D')};
 const TH={neon:['#b44cff','#ff4dcc','Neon Purple'],blue:['#2d8cff','#00e5ff','Electric Blue'],pink:['#ff4d8d','#ff9ad5','Pink Glow'],red:['#ff2a4d','#ff7a2a','Red Cyber'],green:['#19e68c','#00b3a4','Emerald Green'],min:['#d0d0d0','#808080','Dark Minimal'],kesar:['#ff9933','#ffd36b','Kesariya'],tiranga:['#ff9933','#1bb34a','Tiranga']};
@@ -771,12 +783,37 @@ function render(){const ph=cfg.photo||'assets/face.jpg',oi=ORBS[cfg.orb]||ORBS.e
  document.querySelectorAll('.own-only').forEach(e=>e.hidden=!cfg.owner);document.querySelectorAll('.dots button').forEach(b=>b.classList.toggle('on',b.dataset.oc===cfg.orb));
  $('pfname').textContent=cfg.name;$('langv').textContent=({'hi-IN':'Hindi','en-IN':'Hinglish','en-US':'English'})[cfg.lang]||'Hindi';$('plan').textContent=cfg.owner?'Owner · Unlimited':(S.get('pk','')?'Premium key':'Free plan');
  $('acct').textContent=cfg.owner?'Logout (Owner)':'Owner login';ownCard()}
-const setO=c=>{orb.className=c||'';$('wave').className='wave '+(c||'')},hhmm=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const setO=c=>{orb.className=c||'';$('wave').className='wave '+(c||'');if(typeof callState==='function'){const cs=document.getElementById('callscr');if(cs&&!cs.hidden)callState(c==='listen'?'PRISHA sun rahi hai…':c==='think'?'PRISHA soch rahi hai…':c==='talk'?'PRISHA bol rahi hai…':'PRISHA ready hai')}},hhmm=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 function add(t,me,emo,ts){const tm=ts||hhmm(),d=h('div',{cls:'m'+(me?' me':'')},t,h('small',{},tm));if(!restoring&&cfg.save&&(me||emo!==false)){saved.push({t,me:!!me,e:emo||'normal',ts:tm});saved=saved.slice(-40);S.set('chat',saved)}
- if(!me&&emo!==false)d.append(h('button',{cls:'rp',title:'Dobara suno',textContent:'🔊',on:{click:()=>speak(t,emo||'normal')}}));
- if(!me&&emo!==false){d.append(h('button',{cls:'rp',title:'Copy',textContent:'📋',on:{click:()=>navigator.clipboard&&navigator.clipboard.writeText(t)}}));if(cfg.mode==='gpt')d.append(h('button',{cls:'rp',title:'Regenerate',textContent:'↻',on:{click:()=>regen(d)}}))}
+ if(!me&&emo!==false){d.append(h('button',{cls:'rp',title:'Dobara suno',textContent:'🔊',on:{click:()=>speak(t,emo||'normal')}}));d.append(h('button',{cls:'rp',title:'Copy',textContent:'📋',on:{click:()=>{try{navigator.clipboard.writeText(t);if(window.PrishaNative&&PrishaNative.toast)PrishaNative.toast('Copy ho gaya')}catch(e){}}}}));if(cfg.mode==='gpt')d.append(h('button',{cls:'rp',title:'Regenerate',textContent:'↻',on:{click:()=>regen(d)}}))}
  if(!me&&!restoring&&!$('voice').hidden)$('vsay').textContent=t;
  log.append(d);log.scrollTop=log.scrollHeight;return d}
+function errText(e){try{if(!e)return 'pata nahi';if(e.name==='AbortError')return 'Jawab late aa raha hai — dobara bhejo ya chhota sawaal poochho';if(typeof e==='string')return e.slice(0,160);
+ if(e.error&&typeof e.error==='object')return String(e.error.message||e.error.detail||e.detail||'error').slice(0,160);
+ if(e.detail)return String(e.detail).slice(0,160);if(e.message)return String(e.message).slice(0,160);
+ if(e.error)return String(e.error).slice(0,160);return JSON.stringify(e).slice(0,160)}catch(x){return 'pata nahi'}}
+// ---- Mood + khud se baat (silence me pyaar se tokna) ----
+const MOODS={gussa:/(gussa|gusse|gusee|naraz|naraaz|krodh|chid|pagal|bakwas|faltu|nafrat|angry|hate|mat bol|chup kar|irritat)/i,udaas:/(udaas|dukhi|rona|ro rah|akela|tanha|bore|depress|tension|pareshan|thak gaya)/i,pyar:/(pyar|pyaar|jaan|babu|sweetheart|love|miss you|yaad aa|bahut achh)/i};
+function moodOf(t){const s=String(t||'');if(MOODS.gussa.test(s))return 'gussa';if(MOODS.udaas.test(s))return 'udaas';if(MOODS.pyar.test(s))return 'pyar';return ''}
+const MOOD_NOTE={gussa:'User abhi gussa ya naraz hai. Pehle unki baat samjho, galti ho to maafi maango, pyar se manaao, halka humour rakho, unhein akela mat chhodo.',udaas:'User udaas hai. Soft aur apnapan bhara tone, unhein sunno, chhoti si baat karo.',pyar:'User pyar se baat kar raha hai. Warm reply do aur poochho kya hua, din kaisa raha.'};
+let lastAct=Date.now();
+function bumpAct(){lastAct=Date.now()}
+const AUTO_LINES=['Arre, chup kyun ho gaye? Kuch toh bolo na.','Main yahin hoon... kuch hua kya?','Baat karo na, bada bore ho raha hai.','Suna nahi? Bolo na kya chal raha hai dimaag mein.'];
+setInterval(function(){try{if(typeof on==='undefined'||!on||once||cfg.mode==='jarvis')return;if(typeof busy!=='undefined'&&busy)return;if(typeof paused!=='undefined'&&paused)return;if(document.hidden)return;const cs=document.getElementById('callscr');if($('voice').hidden&&(!cs||cs.hidden))return;if(Date.now()-lastAct<45000)return;lastAct=Date.now();if(typeof say!=='function')return;say(AUTO_LINES[Math.floor(Math.random()*AUTO_LINES.length)],'pyar')}catch(e){}},15000);
+
+// ---- Full screen call UI (Mute / End / Minimize) ----
+function openCall(){try{const el=document.getElementById('callscr');if(!el)return;el.hidden=false;el.style.display='flex';
+ const orbEl=document.getElementById('callorb');const cur=document.querySelector('#orb img');if(orbEl&&cur)orbEl.src=cur.src;
+ if(!on)listen(false,false);callState('Prisha sun rahi hai…')}catch(e){}}
+function closeCall(hard){try{const el=document.getElementById('callscr');if(el){el.hidden=true;el.style.display='none'}
+ if(hard)stopAll()}catch(e){}}
+function callState(t){try{const el=document.getElementById('callstate');if(el)el.textContent=t}catch(e){}}
+document.addEventListener('click',function(e){
+ const t=e.target;if(!t||!t.id)return;
+ if(t.id==='callend'){closeCall(true);return}
+ if(t.id==='callmin'||t.id==='callmin2'){closeCall(false);callState('Background me sun rahi hai…');return}
+ if(t.id==='callmute'){try{if(paused){paused=false;listen(false,false);t.style.background='#1d1230';callState('Prisha sun rahi hai…')}else{paused=true;try{if(rec&&rec.abort)rec.abort()}catch(x){}t.style.background='#5a1f24';callState('Mute hai')}}catch(x){}return}
+},true);
 function say(t,emo){add(t,false,emo);speak(t,emo)}
 // ---- Voice (device ki Hindi/Indian voices; har phone par alag hoti hain) ----
 function pickVoice(){const vs=window.speechSynthesis?speechSynthesis.getVoices():[],L=v=>cfg.lang==='en-IN'?/en-IN/i.test(v.lang):/^hi/i.test(v.lang),hv=vs.filter(L).concat(vs.filter(v=>!L(v)&&/^hi|en-IN/i.test(v.lang)));
@@ -784,23 +821,24 @@ function pickVoice(){const vs=window.speechSynthesis?speechSynthesis.getVoices()
  if(!hv.length)note='Is phone mein Hindi awaaz nahi mili. Phone Settings → Language → Text-to-speech → Google → Hindi (India) voice install karo.';else if(!pool.length){pool=hv;note='Is phone mein '+cfg.vg+' Hindi awaaz nahi mili, doosri awaaz use ho rahi hai.'}
  return{v:pool.length?pool[cfg.vn%pool.length]:null,note}}
 function unlockTTS(){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
-let au=null,speakId=0;const GV={A:['Aoede','Queen Attitude · bold & sassy','Say in a confident, slightly bossy and sassy attitude tone'],B:['Zephyr','Savage Tease · sharp & witty','Say in a sharp, teasing, playful attitude tone'],C:['Kore','Royal Calm · classy & deep','Say in a calm, composed, high-class attitude tone'],D:['Leda','Sweet & Soft · youthful','Say in a soft, warm and sweet tone'],E:['Puck','Playful Spark · energetic','Say in an energetic, cheeky and fun tone']};
+let au=null,speakId=0;const GV={A:['Aoede','Queen Attitude · bold & sassy','Say in a confident, slightly bossy and sassy attitude tone'],B:['Zephyr','Savage Tease · sharp & witty','Say in a sharp, teasing, playful attitude tone'],C:['Kore','Royal Calm · classy & deep','Say in a calm, composed, high-class attitude tone'],D:['Leda','Polite Girlfriend · soft & warm','Speak softly, politely and affectionately like a loving Indian girlfriend'],E:['Puck','Playful Spark · energetic','Say in an energetic, cheeky and fun tone']};
 function stopAudio(){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(au){try{au.onended=null;au.onerror=null;au.pause()}catch(e){}au=null}clearTimeout(window.__tt)}
 function speak(t,emo,sp){const sid=++speakId;paused=true;if(rec){rec.onend=null;try{rec.abort()}catch(e){}rec=null}
  stopAudio();
+ if(cfg.eng==='elevenlabs'){elSpeak(sp||t,emo,sid);return}
  if(cfg.eng==='gemini'){gSpeak(sp||t,emo,sid);return}
  bSpeak(sp||t,emo,sid)}
 // Natural awaaz: server TTS (Gemini -> Sarvam) -> phone ki awaaz.
 // Speed ke liye: 2.4s timeout, turant phone awaaz par switch, aur same line ka audio cache.
-const TTS_TO=2400,TTS_X=1.12,ttsCache=new Map();
+const TTS_TO=12000,TTS_X=1.0,ttsCache=new Map();
 async function gSpeak(txt,emo,sid){setO('think');let done=false;
  const key=(GV[cfg.gv]||GV.A)[0]+'|'+emo+'|'+txt;
  const cached=ttsCache.get(key);
- const fb=(msg)=>{if(done||sid!==speakId)return;done=true;stopAudio();if(msg)st.textContent=msg;bSpeak(txt,emo,sid)};
+ const setV=(m)=>{const el=document.getElementById('vtest-msg');if(el)el.textContent=m;st.textContent=m};const fb=(msg)=>{if(done||sid!==speakId)return;done=true;stopAudio();if(msg)setV(msg);bSpeak(txt,emo,sid)};
  const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
  const timer=setTimeout(()=>{if(done||sid!==speakId)return;try{ctl&&ctl.abort()}catch(e){}fb('Server awaaz slow — phone ki awaaz chalu kar di.')},TTS_TO);
  const play=async(src)=>{if(sid!==speakId)return;stopAudio();au=new Audio(src);au.preload='auto';au.playbackRate=Math.min(2,Math.max(.5,cfg.rate*TTS_X));
-  au.onplaying=()=>{if(sid===speakId)setO('talk')};
+  au.onplaying=()=>{if(sid===speakId){setO('talk');const el=document.getElementById('vtest-msg');if(el)el.textContent='✅ Gemini Natural Voice chal rahi hai!'}};
   au.onended=()=>{if(!done&&sid===speakId){done=true;clearTimeout(timer);setO();resume()}};
   au.onerror=()=>{clearTimeout(timer);fb('Natural awaaz fail — phone ki awaaz.')};
   try{await au.play()}catch(e){clearTimeout(timer);fb()}};
@@ -816,12 +854,60 @@ async function gSpeak(txt,emo,sid){setO('think');let done=false;
  }catch(e){clearTimeout(timer);if(done||sid!==speakId)return;
   const why=(e&&(e.detail||e.error||e.message))||'error';
   fb((e&&e.name==='AbortError')?'Server awaaz slow — phone ki awaaz chalu kar di.':'Natural awaaz nahi chali ('+why+'). Phone ki awaaz use ho rahi hai.')}}
+const ELV={
+ talia:['OZ0L6eISlOejga3XjDFt','Talia · Soft Warm (GF)'],
+ jade:['g7LVvkPWALzPxOQbF6OE','Jade · Cute & Playful'],
+ maisie:['QtY3JBOUKEB5xzrRfOKc','Maisie · Friendly Casual'],
+ bella:['dsigZNN9uZvzbZVKvb6a','Bella · Bright & Warm'],
+ elara:['WQP7cQUF5aAS6Axh5yaa','Elara · Crisp & Clear'],
+ florence:['22N9cF8z0o7y23njdyaY','Florence · Deep & Calm']
+};
+let elLib=[];
+const EL_DAILY_LIM=20;
+function elDayKey(){return new Date().toISOString().slice(0,10)}
+function elUsedToday(){const d=S.get('elUse',{});return d.day===elDayKey()?(+d.n||0):0}
+function bumpElUse(){if(cfg.owner)return;S.set('elUse',{day:elDayKey(),n:elUsedToday()+1})}
+async function elSpeak(txt,emo,sid){setO('think');let done=false;
+ const vid=S.get('elVoice','OZ0L6eISlOejga3XjDFt'),mid=S.get('elModel','eleven_flash_v2_5');
+ const key='el|'+vid+'|'+mid+'|'+txt;
+ const cached=ttsCache.get(key);
+ const setV=(m)=>{const el=document.getElementById('vtest-msg');if(el)el.textContent=m;st.textContent=m};
+ const fb=(msg)=>{if(done||sid!==speakId)return;done=true;stopAudio();if(msg)setV(msg);bSpeak(txt,emo,sid)};
+ const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+ const timer=setTimeout(()=>{if(done||sid!==speakId)return;try{ctl&&ctl.abort()}catch(e){}fb('ElevenLabs slow — phone ki awaaz chalu kar di.')},TTS_TO);
+ const play=async(src)=>{if(sid!==speakId)return;stopAudio();au=new Audio(src);au.preload='auto';au.playbackRate=Math.min(2,Math.max(.5,cfg.rate*TTS_X));
+  au.onplaying=()=>{if(sid===speakId){setO('talk');const el=document.getElementById('vtest-msg');if(el)el.textContent='✅ ElevenLabs Natural Voice chal rahi hai!'}};
+  au.onended=()=>{if(!done&&sid===speakId){done=true;clearTimeout(timer);setO();resume()}};
+  au.onerror=()=>{clearTimeout(timer);fb('ElevenLabs audio fail — phone ki awaaz.')};
+  try{await au.play()}catch(e){clearTimeout(timer);fb()}};
+ try{
+  if(cached){clearTimeout(timer);await play(cached);return}
+  const elKey=((SS.get('keys',{})||{}).elevenlabs||'').trim();
+  if(!cfg.owner&&!elKey&&elUsedToday()>=EL_DAILY_LIM){clearTimeout(timer);fb('Aaj ki '+EL_DAILY_LIM+' ElevenLabs voice replies poori — backup awaaz chal rahi hai.');return}
+  const r=await fetch(API,{signal:ctl?ctl.signal:undefined,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'tts',ttsProvider:'elevenlabs',text:txt.slice(0,300),voiceId:vid,model:mid,apiKey:elKey,key:S.get('pk','')})});
+  const j=await r.json();clearTimeout(timer);
+  if(done||sid!==speakId)return;
+  if(!r.ok)throw j;
+  bumpElUse();
+  const src='data:'+(j.mime||'audio/mpeg')+';base64,'+j.audio;
+  if(ttsCache.size>24)ttsCache.clear();ttsCache.set(key,src);
+  await play(src);
+ }catch(e){clearTimeout(timer);if(done||sid!==speakId)return;
+  const why=(e&&(e.detail||e.error||e.message))||'error';
+  fb((e&&e.name==='AbortError')?'ElevenLabs slow — phone ki awaaz chalu kar di.':'ElevenLabs nahi chali ('+why+'). Phone ki awaaz use ho rahi hai.')}}
 function bSpeak(t,emo,sid){
  if(sid!==speakId)return;
+ if(nativeSpeak&&cfg.eng==='gemini'&&PrishaNative.speakGemini){
+  const gk=((SS.get('keys',{})||{}).gemini||'').split(/[\s,;]+/).filter(Boolean)[0]||'';
+  if(gk){stopAudio();setO('talk');window.__speakSid=sid;window.__lastSpeak={t:t,emo:emo,sid:sid};
+   try{window.__speakDone=false;PrishaNative.speakGemini(t,(GV[cfg.gv]||GV.A)[0],gk)}catch(e){}
+   setTimeout(function(){if(sid===speakId&&!window.__speakDone){window.__speakDone=true;setO();resume()}},Math.max(9000,t.length*95));return}}
+ if(nativeSpeak&&(cfg.eng!=='gemini'||!window.speechSynthesis)){stopAudio();setO('talk');const EN=EMO[emo]||EMO.normal;let okNative=true;try{window.__speakSid=sid;window.__speakDone=false;PrishaNative.speak(t,Math.min(1.6,Math.max(0.8,EN.r*cfg.rate*0.95)))}catch(e){okNative=false}
+  if(okNative){setTimeout(function(){if(sid===speakId&&!window.__speakDone){window.__speakDone=true;setO();resume()}},Math.max(6000,t.length*110));return}}
  if(!window.speechSynthesis){resume();return}
  stopAudio();const u=new SpeechSynthesisUtterance(t),E=EMO[emo]||EMO.normal,pv=pickVoice();
  u.lang=cfg.lang;if(pv.v){u.voice=pv.v;u.lang=pv.v.lang}
- u.rate=Math.min(2,E.r*cfg.rate*1.08);u.pitch=Math.min(2,Math.max(.4,E.p+cfg.pitch-1.3-(cfg.vg==='male'&&pv.note?.5:0)));
+ u.rate=Math.min(1.6,Math.max(0.8,E.r*cfg.rate*0.95));u.pitch=Math.min(2,Math.max(.4,E.p+cfg.pitch-1.3-(cfg.vg==='male'&&pv.note?.5:0)));
  const r=document.documentElement.style;E.c?r.setProperty('--oc',E.c):r.removeProperty('--oc');
  u.onstart=()=>{if(sid===speakId){clearTimeout(window.__tt);setO('talk')}};
  u.onend=()=>{if(sid===speakId){setO();resume()}};
@@ -829,16 +915,44 @@ function bSpeak(t,emo,sid){
  speechSynthesis.speak(u);speechSynthesis.resume();clearTimeout(window.__tt);
  window.__tt=setTimeout(()=>{if(sid===speakId&&orb.className!=='talk'){st.textContent='Awaaz nahi aa rahi? Page ko Chrome mein kholo';resume()}},3200)}
 // ---- Listening (browser SpeechRecognition; background/lock-screen par nahi chalega) ----
+const NATIVE=!!(window.PrishaNative&&window.PrishaNative.listen),nativeSpeak=!!(window.PrishaNative&&window.PrishaNative.speak);
+try{if(window.PrishaNative&&PrishaNative.autoOpen)PrishaNative.autoOpen(true);if(window.PrishaNative&&PrishaNative.requestOverlay)PrishaNative.requestOverlay()}catch(e){}
+try{if(!window.speechSynthesis&&nativeSpeak){cfg.eng='phone';S.set('eng','phone')}}catch(e){}
+window.__prishaPartial=function(t){try{if(!on||paused)return;st.textContent='\u201c'+t+'\u201d';armIdle()}catch(e){}};
+window.__prishaHeard=function(t){try{rec=null;setO();bumpAct();if(!on||paused){paused=false;return}const q=(t||'').trim();if(q)heard(q);else setTimeout(startRec,300)}catch(e){}};
+
+// Watchdog: hands-free ON hai to mic kabhi band nahi rehna chahiye
+setInterval(function(){try{
+ if(typeof on==='undefined'||!on)return;
+ if(typeof busy!=='undefined'&&busy)return;
+ if(typeof paused!=='undefined'&&paused)return;
+ if(typeof rec!=='undefined'&&rec)return;
+ if(window.speechSynthesis&&speechSynthesis.speaking)return;
+ if(typeof startRec==='function')startRec();
+}catch(e){}},2500);
+window.__prishaTtsFail=function(why){try{const L=window.__lastSpeak;if(!L||L.sid!==speakId)return;
+ if(nativeSpeak){try{PrishaNative.speak(L.t,1.0)}catch(e){}}
+ st.textContent='Natural awaaz nahi aayi ('+why+') — phone ki awaaz use ho rahi hai';
+ setTimeout(function(){if(L.sid===speakId){setO();resume()}},Math.max(1400,L.t.length*75))}catch(e){}};
+window.__prishaCallResult=function(ok,msg){try{bumpAct();if(msg)add(msg,false,'normal');st.textContent=msg||''}catch(e){}};
+window.__prishaSpeakEnd=function(){try{if(typeof window.__speakSid!=='undefined'&&window.__speakSid===speakId&&!window.__speakDone){window.__speakDone=true;setO();resume()}}catch(e){}};
+window.__prishaListenError=function(code){try{rec=null;
+ // 9 = permission, 7 = kuch suna nahi, 6 = timeout, 8 = busy
+ if(code===9){stopAll();st.textContent='Mic ki permission allow karo, phir button dabao';return}
+ if(typeof on!=='undefined'&&on)setTimeout(startRec,code===8?1200:250);
+}catch(e){}};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,WAKE=/(hey|hi|hello|हे|हाय|हेलो)?\s*(prisha|prishaa|prisa|प्रिशा|प्रीशा|पृष्ठ|पृशा|प्रिषा|प्रेशा|प्रिसा)[,\s]*/i;
-function resume(){paused=false;armIdle();setTimeout(startRec,500)}
-function stopAll(){++speakId;stopAudio();clearTimeout(idleT);on=false;once=false;paused=false;if(rec){rec.onend=null;try{rec.abort()}catch(e){}rec=null}setO();st.textContent='Mic band hai.';render()}
-function listen(wk,one){if(!SR){st.textContent='Is browser mein voice recognition nahi hai. Chrome use karo ya type karo.';return}
+try{if(S.get('hf','0')==='1')setTimeout(function(){try{listen(false,false)}catch(e){}},1800)}catch(e){}
+function resume(){paused=false;armIdle();if(typeof on!=='undefined'&&on&&!wake)setTimeout(startRec,400);else setTimeout(startRec,500)}
+function stopAll(){try{S.set('hf','0')}catch(e){}try{if(window.PrishaNative&&PrishaNative.keepAlive)PrishaNative.keepAlive(false)}catch(e){}++speakId;stopAudio();clearTimeout(idleT);on=false;once=false;paused=false;if(rec){rec.onend=null;try{rec.abort()}catch(e){}rec=null}setO();st.textContent='Mic band hai.';render()}
+function listen(wk,one){try{S.set('hf','1')}catch(e){}try{if(window.PrishaNative&&PrishaNative.keepAlive)PrishaNative.keepAlive(true)}catch(e){}if(!SR&&!NATIVE){st.textContent='Is browser mein voice recognition nahi hai. Chrome use karo ya type karo.';return}
  wake=wk;once=one;on=true;render();unlockTTS();
- if(!mp){mp=true;try{navigator.mediaDevices.getUserMedia({audio:true}).then(s=>s.getTracks().forEach(t=>t.stop())).catch(()=>{})}catch(e){}}
+ if(!mp&&!NATIVE){mp=true;try{navigator.mediaDevices.getUserMedia({audio:true}).then(s=>s.getTracks().forEach(t=>t.stop())).catch(()=>{})}catch(e){}}
  if(!greeted&&!one){greeted=true;const tg=timeGreet(),GR=cfg.mode==='jarvis'?[tg.label+' '+((cfg.name||'Dost').split(' ')[0])+', Jarvis ready hai. Kya kaam hai?',tg.label+', bataiye kaunsa app ya task kholna hai?']:tg.voice;say(GR[Math.floor(Math.random()*GR.length)],'pyar')}else startRec()}
 function startRec(){if(!on||paused||busy||rec)return;
+ if(NATIVE){rec={native:true,abort:function(){try{PrishaNative.stopListen()}catch(e){}},stop:function(){try{PrishaNative.stopListen()}catch(e){}}};setO('listen');st.textContent='PRISHA Listening...';try{PrishaNative.listen()}catch(e){rec=null;st.textContent='Mic nahi chala'}return}
  rec=new SR();rec.lang=cfg.lang;rec.interimResults=true;let fin='',last='',bad=false,tm=null;
- rec.onstart=()=>{setO('listen');st.textContent='Parisha Listening...'};
+ rec.onstart=()=>{setO('listen');st.textContent='PRISHA Listening...'};
  rec.onresult=e=>{let s='';for(const x of e.results){s+=x[0].transcript;if(x.isFinal)fin=s}last=s;armIdle();clearTimeout(tm);tm=setTimeout(()=>{try{rec&&rec.stop()}catch(e){}},1100);st.textContent='“'+s+'”'};
  rec.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted')bad=true;if(e.error==='not-allowed'||e.error==='service-not-allowed'){stopAll();st.textContent='Mic ki permission allow karo, phir button dabao'}};
  rec.onend=()=>{rec=null;setO();const q=(fin||last).trim();if(q){paused=true;heard(q)}else setTimeout(startRec,bad?2500:300)};
@@ -854,12 +968,31 @@ function armIdle(){clearTimeout(idleT);if(!on||once||cfg.mode==='jarvis'||idleN>
 const A=(k,n,re,pkg,web)=>({k,n,re,pkg,web});
 const APPS=[A('youtube','YouTube',/youtube|you tube|yutub|यूट्यूब|यू ट्यूब/,'com.google.android.youtube','https://m.youtube.com'),A('instagram','Instagram',/instagram|insta|इंस्टा/,'com.instagram.android','https://www.instagram.com'),A('whatsapp','WhatsApp',/whatsapp|whats app|व्हाट्स|वाट्स|व्हॉट्स/,'com.whatsapp','https://web.whatsapp.com'),A('facebook','Facebook',/facebook|फेसबुक/,'com.facebook.katana','https://m.facebook.com'),A('telegram','Telegram',/telegram|टेलीग्राम/,'org.telegram.messenger','https://web.telegram.org'),A('spotify','Spotify',/spotify|स्पॉटिफाई|स्पोटिफाई/,'com.spotify.music','https://open.spotify.com'),A('chrome','Chrome',/chrome|क्रोम/,'com.android.chrome','https://www.google.com'),A('maps','Maps',/maps|मैप/,'com.google.android.apps.maps','https://maps.google.com'),A('gmail','Gmail',/gmail|जीमेल/,'com.google.android.gm','https://mail.google.com'),A('flipkart','Flipkart',/flipkart|फ्लिपकार्ट/,'com.flipkart.android','https://www.flipkart.com'),A('blinkit','Blinkit',/blinkit|ब्लिंकिट/,'com.grofers.customerapp','https://blinkit.com'),A('amazon','Amazon',/amazon|अमेज़न|अमज़ॉन/,'in.amazon.mShop.android.shopping','https://www.amazon.in'),A('swiggy','Swiggy',/swiggy|स्विगी/,'in.swiggy.android','https://www.swiggy.com'),A('zomato','Zomato',/zomato|ज़ोमैटो/,'com.application.zomato','https://www.zomato.com'),{k:'camera',n:'Camera',re:/camera|कैमरा/,u:'intent://#Intent;action=android.media.action.STILL_IMAGE_CAMERA;end'}];
 const appUrl=a=>a.u||'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+a.pkg+';S.browser_fallback_url='+encodeURIComponent(a.web)+';end';
-function callTarget(q){if(!/phone|call|फोन|कॉल|milao|मिलाओ/i.test(q))return null;
- const m=q.replace(/^(please|plz|hey|prisha)[\s,]+/i,'').match(/^(.{2,40}?)\s*(?:ko|se)?\s*(?:phone|call|फोन|कॉल)/i);
- if(!m)return null;const n=m[1].replace(/^(please|plz|hey)[\s,]+/i,'').trim();return n.length?n:null}
+function waTarget(q){
+ const s=String(q||'').trim();
+ if(!/(whatsapp|whats app|व्हाट्सएप|व्हाट्स|वाट्सएप)/i.test(s))return null;
+ if(!/(message|msg|bhej|likh|send|text|kar|karo|मैसेज|भेज|लिख)/i.test(s))return null;
+ let m=s.match(/^(?:please\s+|plz\s+|hey\s+|prisha[\s,]+)?(.{2,35}?)\s+(?:ko|को)\s+(?:whatsapp|whats app|व्हाट्सएप|व्हाट्स|वाट्सएप)(?:\s*(?:par|pe|mein|me|पर|में))?(?:\s*(?:message|msg|text|मैसेज))?(?:\s*(?:bhejo|bhej\s*do|bhej|likho|likh\s*do|send\s*karo|send|karo|kar|भेजो|भेज\s*दो|लिखो))?\s*[:,-]?\s*(.*)$/i);
+ if(m)return{contact:m[1].trim(),text:(m[2]||'').trim(),biz:/business|बिज़नेस|बिजनेस/i.test(s)};
+ m=s.match(/(?:whatsapp|whats app|व्हाट्सएप|व्हाट्स|वाट्सएप)(?:\s*(?:par|pe|mein|me|पर|में))?(?:\s*(?:message|msg|text|मैसेज))?(?:\s*(?:bhejo|bhej\s*do|bhej|likho|send\s*karo|send|karo|kar|भेजो|लिखो))?\s+(.{2,35}?)\s+(?:ko|को)\s*[:,-]?\s*(.*)$/i);
+ if(m)return{contact:m[1].trim(),text:(m[2]||'').trim()};
+ m=s.match(/(?:whatsapp|whats app|व्हाट्सएप|व्हाट्स|वाट्सएप)(?:\s*(?:par|pe|mein|me|पर|में))?(?:\s*(?:message|msg|text|मैसेज))?\s*(?:bhejo|bhej\s*do|likho|send\s*karo|send|karo|भेजो|लिखो)\s*[:,-]?\s*(.*)$/i);
+ if(m)return{contact:'',text:(m[1]||'').trim()};
+ return null;}
+function callTarget(q){if(!/phone|call|फोन|कॉल|काल|milao|मिलाओ/i.test(q))return null;
+ const m=q.replace(/^(please|plz|hey|prisha)[\s,]+/i,'').match(/^(.{2,40}?)\s*(?:ko|se|को|से)?\s*(?:phone|call|फोन|कॉल|काल)/i);
+ if(!m)return null;
+ let n=m[1].replace(/(?:को|से|ko|se)\s*$/i,'').replace(/^(please|plz|hey)[\s,]+/i,'').trim();
+ return n.length?n:null}
+function anyAppTarget(q){
+ const m=String(q||'').trim().match(/^(?:please\s+|plz\s+|hey\s+|prisha[\s,]+)?(.{2,30}?)\s+(?:app\s+)?(?:kholo|khol\s*do|khol|khul|open\s*karo|open|chalu\s*karo|chala\s*do|launch\s*karo|launch|start\s*karo|खोलो|खोल\s*दो|ओपन\s*करो|ओपन|चालू\s*करो)$/i);
+ if(!m)return '';
+ const nm=m[1].replace(/^(mera|meri|mere|ek|wo|woh|app|the)\s+/i,'').trim();
+ if(!nm||/(gaana|gana|song|songs|music|video|light|torch|flashlight|ad|ads|youtube|call|phone|whatsapp|message|गाना|गाने|गीत|म्यूजिक|म्यूज़िक|वीडियो|एड|ऐड|लाइट|टॉर्च|कॉल|फोन|व्हाट्सएप|मैसेज|अदर|बैक|रील|रील्स|शॉर्ट्स|reel|reels|shorts)/i.test(nm))return '';
+ return nm;}
 function matchApp(q){const s=q.toLowerCase();if(!/khol|khul|open|chala|launch|start|खोल|ओपन|चला|चालू|लगा/.test(s))return null;return APPS.find(a=>a.re.test(s))||null}
 function openApp(ap){const u=appUrl(ap);say(ap.n+' khol rahi hoon. Na khule to neeche button dabao.','khush');
- log.append(h('a',{cls:'m lk',href:u,textContent:ap.n+' kholo ↗'}));log.scrollTop=log.scrollHeight;if(window.PrishaNative&&PrishaNative.open){setTimeout(()=>PrishaNative.open(u,ap.n),700)}else if(window.top===window)setTimeout(()=>{location.href=u},1600)}
+ log.append(h('a',{cls:'m lk',href:u,textContent:ap.n+' kholo ↗'}));log.scrollTop=log.scrollHeight;if(window.PrishaNative&&PrishaNative.openPackage){setTimeout(()=>PrishaNative.openPackage(ap.pkg||'',ap.web||'',ap.n),500)}else if(window.PrishaNative&&PrishaNative.open){setTimeout(()=>PrishaNative.open(u,ap.n),700)}else if(window.top===window)setTimeout(()=>{location.href=u},1600)}
 // ---- Model ki action: client par bhi dobara validate hota hai ----
 function runAction(a){if(!a||typeof a!=='object')return;
  if(a.type==='open_app'){const ap=APPS.find(x=>x.k===a.app);if(ap)openApp(ap)}
@@ -886,24 +1019,69 @@ function saveMem(q){const t=q.replace(/^.*?(yaad rakh\w*|याद रख\w*)\s*
  if(!t)return say('Kya yaad rakhun?','normal');if(!cfg.memOn)return say('Memory band hai. Memory section mein on karo.','normal');
  if(confirm('Prisha ye yaad rakhe?\n\n"'+t+'"')){cfg.mem.push({t,d:Date.now()});S.set('mem',cfg.mem);say('Theek hai, yaad rakh liya.','khush')}else say('Theek hai, nahi rakhungi.','normal')}
 // ---- Chat ----
-async function ask(q,regen){if(!q||busy)return;idleN=0;clearTimeout(idleT);if($('voice').hidden)show('chat');if(!regen)add(q,true);
+async function ask(q,regen){if(!q||busy)return;bumpAct();window.__moodNote=MOOD_NOTE[moodOf(q)]||'';idleN=0;clearTimeout(idleT);if($('voice').hidden)show('chat');if(!regen)add(q,true);
  if(!regen){if(/yaad rakh|याद रख/i.test(q)){saveMem(q);return}
   if(/video\s*(banao|bana\s*do|studio)|वीडियो\s*(बना|स्टूडियो)/i.test(q)){say('Video Studio khol rahi hoon.','khush');openSheet('video');return}
   if(/\b(skip|next|agla|dusra|doosra)\b|स्किप|अगला|दूसरा/i.test(q)&&window.__ytNext){window.__ytNext();say('Agla gaana laga rahi hoon.','khush');return}
   if(/(gaana|gana|song|music|youtube|video)\s*(band|stop|rok)|बंद करो|रोको/i.test(q)&&window.__ytStop){window.__ytStop();say('Gaana band kar diya.','normal');return}
-  const cl=callTarget(q);if(cl){if(window.PrishaNative&&PrishaNative.call){PrishaNative.call(cl);say(cl+' ko phone laga rahi hoon.','khush')}else{location.href='tel:'+encodeURIComponent(cl);say('Call app khol rahi hoon.','khush')}return}
-  const yt=ytQuery(q);if(yt){openYT(yt);return}
-  const ap=matchApp(q);if(ap){openApp(ap);return}}
+  if(/(pichli|pichla|previous|prev|wapas)\s*(reel|reels|short|shorts)|पिछली रील|पिछला रील/i.test(q)){bumpAct();if(window.PrishaNative&&PrishaNative.swipeScreen){try{PrishaNative.swipeScreen('down');say('Pichli reel par chali gayi.','khush');return}catch(e){}}say('Reel scroll karne ke liye naya APK (Accessibility permission) chahiye.','normal');return}
+  if(/(reel|reels|short|shorts|रील|रील्स|शॉर्ट्स)\s*(scroll|change|next|badal|agla|agli|upar|स्क्रॉल|बदलो|आगे)|(next|agla|agli|अगली|अगला)\s*(reel|reels|short|shorts|रील)/i.test(q)){bumpAct();if(window.PrishaNative&&PrishaNative.swipeScreen){try{PrishaNative.swipeScreen('up');say('Agli reel!','khush');return}catch(e){}}say('Reel scroll karne ke liye naya APK (Accessibility permission) chahiye.','normal');return}
+  if(/^(neeche|niche|down)\s*(scroll|karo|jao)|scroll\s*down|नीचे स्क्रॉल/i.test(q)&&window.PrishaNative&&PrishaNative.scrollScreen){try{PrishaNative.scrollScreen('down');say('Neeche scroll kar diya.','khush');return}catch(e){}}
+  if(/^(upar|up)\s*(scroll|karo|jao)|scroll\s*up|ऊपर स्क्रॉल/i.test(q)&&window.PrishaNative&&PrishaNative.scrollScreen){try{PrishaNative.scrollScreen('up');say('Upar scroll kar diya.','khush');return}catch(e){}}
+  if(/^(back|peeche|piche\s*jao|wapas\s*jao|वापस जाओ|बैक)$/i.test(q.trim())&&window.PrishaNative&&PrishaNative.globalAction){try{PrishaNative.globalAction('back');say('Back kar diya.','normal');return}catch(e){}}
+  if(/^(home|home\s*screen|होम स्क्रीन)$/i.test(q.trim())&&window.PrishaNative&&PrishaNative.globalAction){try{PrishaNative.globalAction('home');say('Home screen par aa gayi.','normal');return}catch(e){}}
+  const tm=q.match(/^(?:tap|click|dabao|दबाओ)\s+(.{1,40})$/i);if(tm&&window.PrishaNative&&PrishaNative.clickText){const lbl=tm[1].replace(/\s*(button|par|pe|को|पर)$/i,'').trim();if(lbl&&!/(pay|upi|pin|otp|buy|order|confirm)/i.test(lbl)){try{PrishaNative.clickText(lbl);say(lbl+' dabane ki koshish kar rahi hoon.','khush');return}catch(e){}}}
+  const typ=q.match(/^(?:type|likh\s*do|likho|लिखो|टाइप\s*करो)\s+(.{1,120})$/i);if(typ&&window.PrishaNative&&PrishaNative.typeText){try{PrishaNative.typeText(typ[1].trim());say('Likha diya.','khush');return}catch(e){}}
+  if(/(ad|ads|add|ऐड)\s*(skip|hata|band)|स्किप|ऐड हटा/i.test(q)){bumpAct();if(window.PrishaNative&&PrishaNative.skipAd){try{PrishaNative.skipAd();say('Ad skip kar rahi hoon.','khush');return}catch(e){}}say('YouTube app mein ad skip karne ke liye Android Accessibility permission wala update chahiye.','normal');return}
+  if(/(light|torch|flashlight|टॉर्च|लाइट)\s*(on|chalu|jala|khol)/i.test(q)){bumpAct();if(window.PrishaNative&&PrishaNative.torch){try{PrishaNative.torch(true);say('Flashlight on kar di.','khush');return}catch(e){}}say('Flashlight sirf Android APK build mein chalegi.','normal');return}
+  if(/(light|torch|flashlight|टॉर्च|लाइट)\s*(off|band|bujha)/i.test(q)){bumpAct();if(window.PrishaNative&&PrishaNative.torch){try{PrishaNative.torch(false);say('Flashlight off kar di.','khush');return}catch(e){}}say('Flashlight sirf Android APK build mein chalegi.','normal');return}
+  if(/(gaana|gana|music|video)\s*(roko|rok\s*do|pause|stop|band)/i.test(q)&&window.PrishaNative&&PrishaNative.mediaControl){try{PrishaNative.mediaControl('pause');say('Gaana rok diya.','khush');return}catch(e){}}
+  if(/(gaana|gana|music|video)\s*(aage|forward)|आगे बढ़ाओ|आगे करो/i.test(q)&&window.PrishaNative&&PrishaNative.mediaControl){try{PrishaNative.mediaControl('forward');say('Aage badha diya.','khush');return}catch(e){}}
+  if(/(gaana|gana|music|video)\s*(next|change|badal)|अगला गाना|गाना बदलो/i.test(q)&&window.PrishaNative&&PrishaNative.mediaControl){try{PrishaNative.mediaControl('next');say('Agla gaana laga rahi hoon.','khush');return}catch(e){}}
+  if(/(gaana|gana|music|video)\s*(piche|peeche|pechhe|rewind|back)|पीछे करो|रिवाइंड/i.test(q)&&window.PrishaNative&&PrishaNative.mediaControl){try{PrishaNative.mediaControl('rewind');say('Piche kar diya.','khush');return}catch(e){}}
+  if(/(pichla|pehle\s*wala|previous|prev)\s*(gaana|gana|song|music|video)|पिछला गाना|पहले वाला गाना/i.test(q)&&window.PrishaNative&&PrishaNative.mediaControl){try{PrishaNative.mediaControl('prev');say('Pichla gaana laga diya.','khush');return}catch(e){}}
+  if(/(gaana|gana|music|video)\s*(chalu\s*karo|chalao|resume|play\s*karo|play)|चला दो|चालू करो|रिज़्यूम/i.test(q)&&window.PrishaNative&&PrishaNative.mediaControl){try{PrishaNative.mediaControl('play');say('Gaana chala diya.','khush');return}catch(e){}}
+
+  const wa=waTarget(q);if(wa){bumpAct();show('chat');say((wa.contact?wa.contact+' ke liye ':'')+'WhatsApp message taiyar hai — number check karke Send daba dena.','khush');showCard({type:'draft_message',contact:wa.contact,text:wa.text});return}
+  const cl=callTarget(q);if(cl){bumpAct();if(window.PrishaNative&&PrishaNative.call){PrishaNative.call(cl);st.textContent='Call laga rahi hoon: '+cl}else{location.href='tel:'+encodeURIComponent(cl);add('Call app khol rahi hoon: '+cl,false,false)}return}
+  if(/(agla|agli|next|dusra|doosra|change|badal|skip)/i.test(q)&&/(gaana|gana|song|video|music)/i.test(q)){
+   bumpAct();
+   const lastQ=window.__lastSong||'';
+   const pool=['arijit singh new song','hindi romantic song 2025','punjabi song new','lofi hindi song','atif aslam song','shreya ghoshal song'];
+   let nq=pool[Math.floor(Math.random()*pool.length)];
+   if(lastQ&&nq===lastQ)nq=pool[(pool.indexOf(lastQ)+1)%pool.length];
+   window.__lastSong=nq;
+   say('Agla gaana laga rahi hoon.','khush');openYT(nq);return}
+  const yt=ytQuery(q);if(yt){window.__lastSong=yt;openYT(yt);return}
+  const ap=matchApp(q);if(ap){bumpAct();openApp(ap);return}
+  const dyn=anyAppTarget(q);if(dyn){bumpAct();if(window.PrishaNative&&PrishaNative.openAppByName){try{PrishaNative.openAppByName(dyn);say(dyn+' khol rahi hoon.','khush');return}catch(e){}}const gu='https://play.google.com/store/search?q='+encodeURIComponent(dyn)+'&c=apps';say(dyn+' kholne ke liye Android APK mein app-search permission chahiye.', 'normal');log.append(h('a',{cls:'m lk',href:gu,target:'_blank',rel:'noopener',textContent:'📱 '+dyn+' Play Store par dekho ↗'}));return}}
  const key=S.get('pk',''),used=S.get('pu',0),prim=cfg.prov,own=ownKey(prim);
  if(!cfg.owner&&prim!=='server'&&!own){say('Is provider ki API key nahi hai. Settings → Add API Key mein daalo.','normal');return}
- if(!cfg.owner&&!key&&!own&&used>=LIM){say('Free trial khatam ho gaya. Premium section mein license key daalo.','normal');return}
+ const _ti=trialInfo();if(!cfg.owner&&!key&&!own&&_ti.expired){say('Tumhara 7-day free trial khatam ho gaya. Continue karne ke liye ₹199/month Pro ya VIP License Key daalo.','normal');openSheet('premium');return}
+ if(!cfg.owner&&!key&&!own&&_ti.dailyHit){say('Aaj ki '+DAILY_LIM+' free messages limit poori ho gayi. Kal dobara baat karte hain ya Pro unlock karo!','pyar');return}
  busy=true;if(!regen)hist.push({role:'user',content:q});setO('think');st.textContent='Bata rahi hoon…';
  const ty=h('div',{cls:'m'},'PRISHA type kar rahi hai…');log.append(ty);log.scrollTop=log.scrollHeight;
- const tryP=async p=>{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);try{const res=await fetch(API,{signal:ac.signal,method:'POST',headers:J,body:JSON.stringify(buildBody(hist.slice(-8),cfg.mode,p))});const r=await res.json();if(!res.ok)throw r;return r}finally{clearTimeout(to)}};
+ const tryP=async p=>{
+ // 503 / high demand par khud dobara try karo (2 baar), warna 5-10s waste hota hai
+ for(let attempt=0;attempt<3;attempt++){
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),45000);
+  try{
+   const res=await fetch(API,{signal:ac.signal,method:'POST',headers:J,body:JSON.stringify(buildBody(hist.slice(-8),cfg.mode,p))});
+   const r=await res.json();
+   if(!res.ok){
+    const msg=String((r&&(r.detail||r.error))||'');
+    const busy=res.status===503||res.status===429||/UNAVAILABLE|high demand|overload/i.test(msg);
+    if(busy&&attempt<2){if(keyList(p).length>1)nextKey(p);st.textContent='Model par load hai — dobara try kar rahi hoon…';await new Promise(z=>setTimeout(z,1200));continue}
+    throw r;
+   }
+   return r;
+  } finally { clearTimeout(to) }
+ }
+};
  try{let r;try{r=await tryP(prim)}catch(e){let fb=cfg.fb;if((!fb||fb==='none')&&e&&(e.error==='ai_error'||e.name==='AbortError')){fb=['groq','gemini','claude','sarvam'].find(x=>x!==prim&&(ownKey(x)||(cfg.owner&&typeof serverProvs!=='undefined'&&serverProvs[x])))||'none'}if(fb&&fb!=='none'&&fb!==prim&&(cfg.owner||ownKey(fb))&&e&&(e.error==='ai_error'||e.name==='AbortError')){r=await tryP(fb);st.textContent='Fallback ('+fb+') use hua'}else throw e}
-  ty.remove();if(!key&&!own&&!cfg.owner)S.set('pu',used+1);
+  ty.remove();if(!key&&!own&&!cfg.owner)bumpTrialUse();
   const reply=r.reply||'Samajh nahi aaya, phir se bolo.';hist.push({role:'assistant',content:reply});add(reply,false,r.emotion);speak(reply,r.emotion,r.say);runAction(r.action)}
- catch(e){ty.remove();setO();resume();const m=e&&e.error==='bad_key'?'License key galat hai.':e&&e.error==='slow_down'?'Thoda ruko, bahut tez messages ho rahe hain.':'Dikkat: '+((e&&(e.error||e.message))||'pata nahi')+(e&&e.detail?' ('+e.detail+')':'');st.textContent=m;add(m,false,false)}
+ catch(e){ty.remove();setO();resume();const m=e&&e.error==='bad_key'?'License key galat hai.':e&&e.error==='slow_down'?'Thoda ruko, bahut tez messages ho rahe hain.':'Dikkat: '+errText(e);st.textContent=m;add(m,false,false)}
  busy=false}
 // ---- Sheets ----
 const SH={
@@ -923,7 +1101,7 @@ const SH={
   return[h('h3',{},'Settings'),G('AI SETTINGS','AI assistant configure karo'),R('🔑','Connections',cfg.prov==='server'?'Server (Claude) · license key':PROV[cfg.prov][0]+' · apni API key','conn',bd),R('🗣','Voice & language',cfg.vg+' · Voice '+(cfg.vn+1)+' · '+(+cfg.rate).toFixed(1)+'x','voice'),R('🧠','Chats & memory',cfg.mem.length+' memories · '+saved.length+' saved msgs','mem'),G('APP SETTINGS','Look aur behavior'),R('🎨','Look & feel',(TH[cfg.theme]||['','','Custom'])[2],'theme'),R('📱','Phone control','Apps, call/message draft, permissions','phone'),R('✧','Personality','Friendly, professional, teacher and more','personality'),G('ABOUT','App ki jaankari'),R('ℹ️','About PRISHA','Developers, version and app details','about'),R('🛡','Privacy & about','Data and privacy','privacy')]},
   conn:()=>{const keys=SS.get('keys',{}),ps=h('p',{},''),sel=h('select',{on:{change:e=>{cfg.prov=e.target.value;S.set('prov',cfg.prov);openSheet('conn')}}},[['server','Server default (Claude + license/trial)'],['claude','Claude – meri apni API key'],['gemini','Google Gemini – meri apni key'],['groq','Groq – meri apni key']].map(([v,l])=>h('option',{value:v,selected:cfg.prov===v,textContent:l}))),out=[h('h3',{},'Connections'),h('label',{},'AI provider  ',sel)];
   if(cfg.prov==='server'){const s=h('p',{},'Check ho raha hai…');ping().then(r=>{s.textContent=r?('Server: connected · API key: '+(r.hasKey?'set':'MISSING (Vercel env var daalo)')+' · Model: '+r.model):'Server tak pahunch nahi paaye'});
-   out.push(s,h('p',{},'Free trial: '+S.get('pu',0)+'/'+LIM+' messages use hue.'),h('label',{},'License key  ',h('input',{value:S.get('pk',''),placeholder:'PRISHA-XXXX',on:{change:e=>S.set('pk',e.target.value.trim())}})))}
+   out.push(s,h('p',{},'7-day free trial: '+trialInfo().left+' din bache · '+trialInfo().usedDay+'/'+DAILY_LIM+' msgs aaj.'),h('label',{},'License key  ',h('input',{value:S.get('pk',''),placeholder:'PRISHA-XXXX',on:{change:e=>S.set('pk',e.target.value.trim())}})))}
   else{const P=PROV[cfg.prov],ki=h('input',{type:'password',value:keys[cfg.prov]||'',placeholder:'API key yahan paste karo',autocomplete:'off'}),mi=h('input',{value:cfg.mdl[cfg.prov]||'',placeholder:'Model (khaali = '+P[1]+')'});
    out.push(h('p',{},P[0]+' ki key yahan banao:'),h('a',{cls:'lk',href:P[2],target:'_blank',rel:'noopener',textContent:P[2].replace('https://','')+' ↗'}),ki,mi,
     h('div',{cls:'row'},h('button',{cls:'b on',textContent:'Save',on:{click:()=>{const k=ki.value.trim();if(k&&!/^[\w\-.]{20,200}$/.test(k)){ps.textContent='Key ka format galat lag raha hai';return}keys[cfg.prov]=k;SS.set('keys',keys);cfg.mdl[cfg.prov]=mi.value.trim();S.set('mdl',cfg.mdl);ps.textContent=k?'Save ho gayi ✅':'Key hata di'}}}),h('button',{cls:'b',textContent:'Test connection',on:{click:async()=>{ps.textContent='Test ho raha hai…';try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'test',provider:cfg.prov,apiKey:ki.value.trim(),model:mi.value.trim()})}),j=await r.json();ps.textContent=r.ok?'✅ Connection chal raha hai':'❌ '+(j.detail||j.error)}catch(e){ps.textContent='❌ Server tak pahunch nahi paaye'}}}})),ps,
@@ -931,7 +1109,7 @@ const SH={
   return out},
   phone:()=>{const p=h('p',{},'Permissions check ho rahi hain…');(async()=>{const L=[];try{const q=await navigator.permissions.query({name:'microphone'});L.push('Mic: '+q.state)}catch(e){L.push('Mic: browser se pata nahi')}L.push('Contacts picker: '+(navigator.contacts&&navigator.contacts.select?'available':'is browser mein nahi'));L.push('Notifications: '+('Notification' in window?Notification.permission:'nahi'));L.push('Voice recognition: '+(SR?'available':'nahi'));p.textContent=L.join(' · ')})();
   return[h('h3',{},'Phone control'),h('p',{},'Apps kholo, call/message draft, reminder. Call ya Send hamesha tum khud dabate ho.'),h('div',{cls:'grid'},APPS.map(a=>h('button',{cls:'b',textContent:a.n,on:{click:()=>{$('sheet').hidden=true;openApp(a)}}}))),h('button',{cls:'b',textContent:'🔔 Notification allow karo',on:{click:()=>{if('Notification' in window)Notification.requestPermission().then(()=>openSheet('phone'))}}}),p,h('p',{},'Background ya lock-screen control ke liye Android native app chahiye (abhi nahi bana).')]},
-  about:()=>[h('div',{style:'text-align:center;padding:8px 0 12px'},h('div',{style:'font-size:30px;font-weight:850;letter-spacing:3px'},'PRISHA ',h('span',{style:'color:#b56aff'},'AI')),h('small',{},'YOUR PERSONAL AI ASSISTANT'),h('p',{style:'margin-top:12px'},'Built with passion in India 🇮🇳')),h('div',{cls:'card gl'},h('b',{},'PRISHA · AI nahi, ek Girlfriend hai'),h('p',{},'A voice-first AI assistant for chat, quick actions, language support, memory and everyday help. Talk or type in Hindi, Hinglish or English.')),h('h3',{},'DEVELOPERS'),h('div',{cls:'rw'},h('img',{src:'assets/founder.jpg',alt:'Ranvir Sah',style:'width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid var(--ac);box-shadow:0 0 12px color-mix(in srgb,var(--ac) 55%,transparent);flex:0 0 50px'}),h('span',{},h('b',{},'Ranvir Sah'),h('br'),h('small',{},'Founder of PRISHA'))),h('div',{cls:'rw'},h('img',{src:'assets/cofounder.jpg',alt:'Pinku Gupta',style:'width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid var(--ac);box-shadow:0 0 12px color-mix(in srgb,var(--ac) 55%,transparent);flex:0 0 50px'}),h('span',{},h('b',{},'Pinku Gupta'),h('br'),h('small',{},'Co-Founder of PRISHA'))),h('p',{},'Made for everyone · India'),h('button',{cls:'b',textContent:'Privacy & data details',on:{click:()=>openSheet('privacy')}})],
+  about:()=>[h('div',{style:'text-align:center;padding:8px 0 12px'},h('div',{style:'font-size:30px;font-weight:850;letter-spacing:3px'},'PRISHA ',h('span',{style:'color:#b56aff'},'AI')),h('small',{},'AI nahi, ek Girlfriend hai'),h('p',{style:'margin-top:12px'},'Built with passion in India 🇮🇳')),h('div',{cls:'card gl'},h('b',{},'PRISHA · AI nahi, ek Girlfriend hai'),h('p',{},'A voice-first AI assistant for chat, quick actions, language support, memory and everyday help. Talk or type in Hindi, Hinglish or English.')),h('h3',{},'DEVELOPERS'),h('div',{cls:'rw'},h('img',{src:'assets/founder.jpg',alt:'Ranvir Sah',style:'width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid var(--ac);box-shadow:0 0 12px color-mix(in srgb,var(--ac) 55%,transparent);flex:0 0 50px'}),h('span',{},h('b',{},'Ranvir Sah'),h('br'),h('small',{},'Founder of PRISHA'))),h('div',{cls:'rw'},h('img',{src:'assets/cofounder.jpg',alt:'Pinku Gupta',style:'width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid var(--ac);box-shadow:0 0 12px color-mix(in srgb,var(--ac) 55%,transparent);flex:0 0 50px'}),h('span',{},h('b',{},'Pinku Gupta'),h('br'),h('small',{},'Co-Founder of PRISHA'))),h('p',{},'Made for everyone · India'),h('button',{cls:'b',textContent:'Privacy & data details',on:{click:()=>openSheet('privacy')}})],
   personality:()=>[h('h3',{},'Choose personality'),h('p',{},'Select the response style you prefer. Changes apply to future chats.'),...[
     ['attitude','Attitude Queen','Confident, thode nakhre aur smart sass','👑'],
     ['friendly','Friendly Companion','Warm, casual and encouraging','🌞'],
@@ -943,18 +1121,38 @@ const SH={
   ].map(([v,n,d,ic])=>h('button',{cls:'b rw'+((S.get('persona','friendly')===v)?' on':''),on:{click:()=>{S.set('persona',v);openSheet('personality')} }},h('i',{cls:'ic'},ic),h('span',{style:'flex:1;text-align:left'},h('b',{},n),h('br'),h('small',{},d)),S.get('persona','friendly')===v?'✓':'›'))],
   privacy:()=>[h('h3',{},'Privacy & about'),h('p',{},'• Tumhari baatein (aur memory) AI jawab ke liye Vercel server se tumhare chune hue provider (Claude, Gemini ya Groq) ko jaati hain.'),h('p',{},'• Hum awaaz record ya save nahi karte. Bolna browser ki speech recognition (Chrome/Google) sunti hai.'),h('p',{},'• Profile, memory, chat history, theme aur apni API key sirf is phone ke browser mein save hote hain.'),h('p',{},'• Mic sirf button dabane par chalta hai.'),h('p',{},'Prisha ek AI hai, insaan nahi. Version 2 · Owner: '+cfg.name),h('button',{cls:'b',textContent:'Saara local data delete karo',on:{click:()=>{if(confirm('Is phone se Prisha ka saara data (API key samet) delete karein?')){try{Object.keys(localStorage).filter(k=>k.startsWith('p_')).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}}}})],
  voice:()=>{const pv=pickVoice();const sl=(k,mn,mx,lab)=>h('label',{},lab+' ',h('input',{type:'range',min:mn,max:mx,step:.05,value:cfg[k],on:{input:e=>{cfg[k]=+e.target.value;S.set(k,cfg[k])}}}));
-  return[h('h3',{},'Voice & language'),h('label',{},'Bhasha (sunne ke liye)  ',h('select',{on:{change:e=>{cfg.lang=e.target.value;S.set('lang',cfg.lang);openSheet('voice')}}},[['hi-IN','Hindi'],['en-IN','Hinglish / English India'],['en-US','English']].map(([v,l])=>h('option',{value:v,selected:cfg.lang===v,textContent:l})))),h('label',{},'Awaaz engine  ',h('select',{on:{change:e=>{cfg.eng=e.target.value;S.set('eng',cfg.eng);openSheet('voice')}}},[['phone','Phone ki awaaz (free)'],['gemini','Natural awaaz (Gemini TTS)']].map(([v,l])=>h('option',{value:v,selected:cfg.eng===v,textContent:l})))),
+  return[h('h3',{},'Voice & language'),h('label',{},'Bhasha (sunne ke liye)  ',h('select',{on:{change:e=>{cfg.lang=e.target.value;S.set('lang',cfg.lang);openSheet('voice')}}},[['hi-IN','Hindi'],['en-IN','Hinglish / English India'],['en-US','English']].map(([v,l])=>h('option',{value:v,selected:cfg.lang===v,textContent:l})))),h('label',{},'Awaaz engine  ',h('select',{on:{change:e=>{cfg.eng=e.target.value;S.set('eng',cfg.eng);openSheet('voice')}}},[['elevenlabs','Girlfriend Voice (ElevenLabs)'],['gemini','Natural awaaz (Gemini TTS)'],['phone','Phone ki awaaz (free)']].map(([v,l])=>h('option',{value:v,selected:cfg.eng===v,textContent:l})))),
   ...(cfg.eng==='gemini'?[h('div',{cls:'grid'},Object.entries(GV).map(([k,v])=>h('button',{cls:'b'+(cfg.gv===k?' on':''),textContent:'Voice '+k+' – '+v[0]+' ('+v[1]+')',on:{click:()=>{cfg.gv=k;S.set('gv',k);openSheet('voice')}}}))),h('p',{},'Natural awaaz ke liye Connections mein Gemini key daalo (ya server par GEMINI_API_KEY + license). Free tier ki limit hoti hai; na chale to phone awaaz apne aap lag jaati hai.')]:[]),
+  ...(cfg.eng==='elevenlabs'?[
+   h('div',{cls:'grid'},Object.entries(ELV).map(([k,v])=>h('button',{cls:'b'+(S.get('elVoice','OZ0L6eISlOejga3XjDFt')===v[0]?' on':''),textContent:v[1],on:{click:()=>{S.set('elVoice',v[0]);ttsCache.clear();openSheet('voice')}}}))),
+   (()=>{const ki=h('input',{type:'password',placeholder:'ElevenLabs API Key (sk_... optional if Vercel pe hai)',value:(SS.get('keys',{})||{}).elevenlabs||'',maxlength:200});
+    return h('div',{cls:'it'},ki,h('button',{cls:'b',textContent:'Save Key',on:{click:()=>{const ks=SS.get('keys',{})||{};ks.elevenlabs=ki.value.trim();SS.set('keys',ks);const el=document.getElementById('vtest-msg');if(el)el.textContent=ks.elevenlabs?'✅ ElevenLabs key save ho gayi!':'Key hata di gayi.'}}}))})(),
+   (()=>{const vi=h('input',{placeholder:'Custom ElevenLabs Voice ID (Voice Library se)',value:S.get('elVoice','OZ0L6eISlOejga3XjDFt'),maxlength:60});
+    return h('div',{cls:'it'},vi,h('button',{cls:'b',textContent:'Set ID',on:{click:()=>{const v=vi.value.trim();if(v){S.set('elVoice',v);ttsCache.clear();openSheet('voice')}}}}))})(),
+   h('label',{},'ElevenLabs Model  ',h('select',{on:{change:e=>{S.set('elModel',e.target.value);ttsCache.clear()}}},[['eleven_flash_v2_5','Flash v2.5 (Fast · Hindi)'],['eleven_multilingual_v2','Multilingual v2 (Rich Hindi)']].map(([v,l])=>h('option',{value:v,selected:S.get('elModel','eleven_flash_v2_5')===v,textContent:l})))),
+   h('button',{cls:'b',textContent:'🔄 Meri ElevenLabs Voices lao',on:{click:async()=>{
+    const el=document.getElementById('vtest-msg');if(el)el.textContent='⏳ Voices load ho rahi hain…';
+    try{const ek=((SS.get('keys',{})||{}).elevenlabs||'').trim();
+     const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'el_voices',apiKey:ek,key:S.get('pk','')})});
+     const d=await r.json();if(!r.ok)throw d;
+     elLib=d.voices||[];openSheet('voice');
+     const el2=document.getElementById('vtest-msg');if(el2)el2.textContent='✅ '+elLib.length+' ElevenLabs voices mil gayi!';
+    }catch(e){const el2=document.getElementById('vtest-msg');if(el2)el2.textContent='❌ '+((e&&(e.detail||e.error||e.message))||'Voices nahi mili');}
+   }}}),
+   ...(elLib.length?[h('label',{},'Library Voice  ',h('select',{on:{change:e=>{if(e.target.value){S.set('elVoice',e.target.value);ttsCache.clear();openSheet('voice')}}}},[h('option',{value:'',textContent:'— Apni saved voice chuno —'}),...elLib.map(v=>h('option',{value:v.id,selected:S.get('elVoice','')===v.id,textContent:v.name+(v.gender?' ('+v.gender+')':'')}))]))]:[]),
+   h('p',{style:'font-size:12px;color:#ffd166'},cfg.owner?'👑 Owner Mode: ElevenLabs Unlimited!':'Aaj ka ElevenLabs quota: '+Math.max(0,EL_DAILY_LIM-elUsedToday())+'/'+EL_DAILY_LIM+' replies baki (apni key lagao to unlimited).'),
+   h('p',{style:'font-size:12px'},'Tip: elevenlabs.io ke Voice Library mein "Hindi female" ya "Indian girlfriend" search karke uska Voice ID upar paste karo — sabse natural awaaz milegi!')
+  ]:[]),
   h('label',{},'Phone awaaz  ',h('select',{on:{change:e=>{cfg.vg=e.target.value;S.set('vg',cfg.vg);openSheet('voice')}}},['female','male'].map(g=>h('option',{value:g,selected:cfg.vg===g,textContent:g==='female'?'Female Voice':'Male Voice'})))),
-  h('div',{cls:'row'},[['👑 Queen Attitude',0,1.0,1.04,'A'],['🔥 Savage Tease',1,1.06,1.10,'B'],['✨ Royal Calm',2,0.93,0.97,'C']].map(([lbl,i,rt,pt,gv])=>h('button',{cls:'b'+(cfg.vn===i?' on':''),textContent:lbl,on:{click:()=>{cfg.vn=i;cfg.rate=rt;cfg.pitch=pt;cfg.gv=gv;S.set('vn',i);S.set('rate',rt);S.set('pitch',pt);S.set('gv',gv);openSheet('voice')}}}))),
+  h('div',{cls:'row'},[['💜 Polite Girlfriend',0,0.96,1.05,'D'],['✨ Royal Calm',2,0.94,1.0,'C'],['👑 Attitude',1,1.02,1.06,'A']].map(([lbl,i,rt,pt,gv])=>h('button',{cls:'b'+(cfg.vn===i?' on':''),textContent:lbl,on:{click:()=>{cfg.vn=i;cfg.rate=rt;cfg.pitch=pt;cfg.gv=gv;S.set('vn',i);S.set('rate',rt);S.set('pitch',pt);S.set('gv',gv);openSheet('voice')}}}))),
   sl('rate',.6,1.4,'Speed'),sl('pitch',.8,2,'Pitch'),h('p',{},pv.note||('Voice: '+(pv.v?pv.v.name:'default'))),
-  h('button',{cls:'b on',textContent:'🔊 Test voice',on:{click:()=>{unlockTTS();speak('Hii, main Prisha hoon. Meri awaaz mein thoda attitude hai, kaisi lagi?','attitude','हाय, मैं प्रिशा हूँ। मेरी आवाज़ में थोड़ा एटीट्यूड है, कैसी लगी?')}}}),
+  h('button',{cls:'b on',textContent:'🔊 Test voice',on:{click:()=>{const el=document.getElementById('vtest-msg');if(el)el.textContent='⏳ Voice check ho rahi hai…';unlockTTS();speak('Hii jaan, main Prisha hoon. Bolo na, aaj tumhara din kaisa raha?','pyar','हाय जान, मैं प्रिशा हूँ। बोलो ना, आज तुम्हारा दिन कैसा रहा?')}}}),h('p',{id:'vtest-msg',style:'font-size:12px;color:#ffd166;min-height:18px'},''),
   h('p',{},'Awaazein phone ki hoti hain; har Android par alag ho sakti hain.'),
   
   h('button',{cls:'b',textContent:'Chat saaf karo',on:{click:()=>{clearChats();$('sheet').hidden=true}}})]}};
 function clearChats(){saved=[];S.set('chat',[]);hist=[];log.replaceChildren()}
 const PROV={claude:['Claude (Anthropic)','claude-haiku-5-5','https://console.anthropic.com/settings/keys'],gemini:['Google Gemini','gemini-3.8-flash','https://aistudio.google.com/apikey'],groq:['Groq','openai/gpt-oss-20b','https://console.groq.com/keys']};
-async function ping(){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'ping'})});if(!r.ok)return null;const j=await r.json();if(j&&j.providers)Object.assign(serverProvs,j.providers);return j}catch(e){return null}}
+async function ping(){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'ping'})});if(!r.ok)return null;const j=await r.json();if(j&&j.providers){Object.assign(serverProvs,j.providers)}return j}catch(e){return null}}
 function openSheet(k){$('sb').replaceChildren(...SH[k]());$('sheet').hidden=false}
 const SCR=['splash','auth','home','voice','chat','settings','apikey','orbcolor','profile'];
 function show(v){const prev=SCR.find(x=>!$(x).hidden);SCR.forEach(x=>$(x).hidden=x!==v);$('xn').hidden=v!=='home';window.scrollTo(0,0);
@@ -965,15 +1163,19 @@ function show(v){const prev=SCR.find(x=>!$(x).hidden);SCR.forEach(x=>$(x).hidden
 const OWN='/api/owner',J={'Content-Type':'application/json'};
 PROV.sarvam=['Sarvam AI','sarvam-m','https://dashboard.sarvam.ai'];
 window.addEventListener('error',function(e){try{if(e&&e.message&&/is not defined/.test(e.message)){console.warn('PRISHA error:',e.message)}var el=document.getElementById('status');if(el&&(!el.textContent||/undefined|is not defined/.test(el.textContent)))el.textContent='Kuch technical dikkat aayi — dobara try karo.'}catch(x){}});
+window.addEventListener('offline',function(){try{var el=document.getElementById('status');if(el)el.textContent='Internet band hai — online hone par dobara try karo.'}catch(e){}});
 window.addEventListener('unhandledrejection',function(e){try{console.warn('PRISHA async error:',e&&e.reason&&e.reason.message)}catch(x){}});
 const serverProvs={};  // server par kaun-kaun se provider key set hain (ping se bharta hai)
-const ownKey=p=>p==='server'?'':(SS.get('keys',{})[p]||'');
-function buildBody(msgs,mode,p){p=p||cfg.prov;const k=ownKey(p);return{messages:msgs,key:S.get('pk',''),provider:p==='server'?'':p,apiKey:k,model:(k||cfg.owner)?(cfg.mdl[p]||''):'',mode,persona:S.get('persona','friendly'),memory:cfg.memOn?cfg.mem.slice(-20).map(m=>m.t):[]}}
+const keyList=p=>String(SS.get('keys',{})[p]||'').split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean);
+const keyRot={};
+const ownKey=p=>{if(p==='server')return '';const list=keyList(p);if(!list.length)return '';return list[(keyRot[p]||0)%list.length]};
+function nextKey(p){keyRot[p]=(keyRot[p]||0)+1;return ownKey(p)}
+function buildBody(msgs,mode,p){p=p||cfg.prov;const k=ownKey(p);return{messages:msgs,key:S.get('pk',''),provider:p==='server'?'':p,apiKey:k,model:(k||cfg.owner)?(cfg.mdl[p]||''):'',mode,persona:S.get('persona','friendly'),memory:(cfg.memOn?cfg.mem.slice(-20).map(m=>m.t):[]).concat(window.__moodNote?[window.__moodNote]:[])}}
 async function aiOnce(prompt){const prim=cfg.prov,k=ownKey(prim),used=S.get('pu',0);
  if(!cfg.owner&&prim!=='server'&&!k)throw{detail:'Pehle Settings → Add API Key mein key daalo'};
- if(!cfg.owner&&!k&&!S.get('pk','')&&used>=LIM)throw{detail:'Free trial khatam; Premium mein license key daalo'};
+ const _ati=trialInfo();if(!cfg.owner&&!k&&!S.get('pk','')&&(_ati.expired||_ati.dailyHit))throw{detail:_ati.expired?'7-day free trial khatam; Premium mein VIP key ya ₹199/month Pro lo':'Aaj ki free limit poori; kal try karo ya Pro lo'};
  const r=await fetch(API,{method:'POST',headers:J,body:JSON.stringify(buildBody([{role:'user',content:prompt.slice(0,1800)}],'gpt'))}),j=await r.json();if(!r.ok)throw j;
- if(!cfg.owner&&!k&&!S.get('pk',''))S.set('pu',used+1);return j.reply}
+ if(!cfg.owner&&!k&&!S.get('pk',''))bumpTrialUse();return j.reply}
 function regen(d){const u=[...hist].reverse().find(m=>m.role==='user');if(!u||busy)return;if(hist.length&&hist[hist.length-1].role==='assistant')hist.pop();d.remove();ask(u.content,true)}
 async function ownerCheck(){try{const r=await fetch(OWN),j=await r.json();cfg.owner=!!j.owner;cfg.ownCfg=!!j.configured}catch(e){cfg.owner=false}}
 async function ownerLogout(){try{await fetch(OWN,{method:'POST',headers:J,body:JSON.stringify({logout:true})})}catch(e){}cfg.owner=false;render()}
@@ -994,15 +1196,16 @@ $('aconnect').onclick=async()=>{const o=$('astat'),k=$('akey').value.trim(),p=se
  if(p!=='server'){if(!k&&!cfg.owner){o.textContent='Pehle API key paste karo';return}if(k&&!/^[\w\-.]{20,200}$/.test(k)){o.textContent='Key ka format galat lag raha hai';return}
   const ks=SS.get('keys',{});if(k)ks[p]=k;SS.set('keys',ks);cfg.mdl[p]=$('amodel').value.trim();S.set('mdl',cfg.mdl)}
  cfg.prov=p;S.set('prov',p);cfg.fb=$('afb').value;S.set('fb',cfg.fb);o.textContent='Test ho raha hai…';
- try{if(p==='server'){const r=await ping();o.textContent=r&&r.hasKey?'✅ Server connected':'❌ Server par ANTHROPIC_API_KEY nahi mili'}
+ try{if(p==='server'){const r=await ping();o.textContent=r&&r.ok?'✅ Server connected'+(r.hasKey?' (Claude ready)':' (Gemini / Groq fallback ready)'):'❌ Server tak pahunch nahi paaye'}
   else{const r=await fetch(API,{method:'POST',headers:J,body:JSON.stringify({action:'test',provider:p,apiKey:k,model:$('amodel').value.trim()})}),j=await r.json();o.textContent=r.ok?'✅ Connected':'❌ '+(j.detail||j.error)}}catch(e){o.textContent='❌ Server tak pahunch nahi paaye'}};
 // orb colour screen
 function loadOrbScreen(){selO=cfg.orb;paintO()}
 function paintO(){$('ogrid').replaceChildren(...[['earth','Earth Halo'],['circuit','AI Circuit'],['wave','Particle'],['blue','Blue Plasma'],['white','Electric'],['prism','Cosmic'],['ribbon','Chrome'],['rose','Neon Swirl']].map(([k,n])=>h('button',{cls:selO===k?'on':'',on:{click:()=>{selO=k;paintO()}}},h('img',{src:ORBS[k],alt:n}),n)))}
 $('oapply').onclick=()=>{cfg.orb=selO;S.set('orb',selO);render();st.textContent='Orb color lag gaya'};
 document.querySelectorAll('[data-oc]').forEach(b=>b.onclick=()=>{cfg.orb=b.dataset.oc;S.set('orb',cfg.orb);render()});
+$('vcallbtn').onclick=()=>{try{openCall()}catch(e){}};
 $('vcancel').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}if(au){au.pause();au=null}stopAll();show('home')};
-$('cmic').onclick=()=>on&&!wake?stopAll():listen(false,true);
+$('cmic').onclick=()=>on&&!wake?stopAll():listen(false,false);
 $('hmic').onclick=()=>show('voice');
 $('hf').onsubmit=e=>{e.preventDefault();unlockTTS();const v=$('hq').value.trim();$('hq').value='';if(v)ask(v)};
 for(let i=0;i<30;i++)$('wave').append(h('i',{style:'animation-delay:'+(i*53%700)+'ms;animation-duration:'+(600+i*37%500)+'ms'}));
@@ -1011,16 +1214,19 @@ APPS.push({k:'wifi',n:'Wi-Fi settings',re:/wi-?fi|वाई-?फाई/,u:'inten
 function ytQuery(q){const s=q.toLowerCase();
  const hasYT=/youtube|you tube|yutub|यूट्यूब|यू ट्यूब/.test(s);
  const hasSong=/\b(gaana|gana|song|songs|music|dj|track)\b|गाना|गीत|म्यूजिक/.test(s);
- const hasAct=/search|serch|khoj|dhund|dhoond|chala|baja|laga|sunao|play|dekh|सर्च|खोज|ढूंढ|ढूँढ|चला|बजा|लगा|सुना|देख/.test(s);
+ const hasAct=/search|serch|khoj|dhund|dhoond|chala|chalu|baja|laga|sunao|play|dekh|सर्च|खोज|ढूंढ|ढूँढ|चला|चालू|बजा|लगा|सुना|देख/.test(s);
  if(!hasAct||(!hasYT&&!hasSong))return '';
  const r=q.replace(/(you ?tube|yutub|यूट्यूब|यू ट्यूब)/ig,' ').replace(/\b(par|pe|mein|me|search|serch|karo|kar|do|dhundo|dhoondo|khojo|chalao|chala|bajao|baja|lagao|laga|sunao|play|dekho|dikhao|video|videos|gaana|gana|song|songs|music|koi|ek|ko|ka|ki|open|kholo|and|aur)\b/ig,' ').replace(/(पर|में|सर्च|करो|कर|दो|खोजो|ढूंढो|चलाओ|चला|बजाओ|बजा|लगाओ|लगा|सुनाओ|देखो|दिखाओ|वीडियो|गाना|गीत|म्यूजिक|कोई|एक|को|का|की|खोलो)/g,' ').replace(/\s+/g,' ').trim();
  return r.length>1?r.slice(0,100):(hasSong?'latest hindi songs':'')}
 async function openYT(q){
+ const c=$('card');
  const f='https://m.youtube.com/results?search_query='+encodeURIComponent(q);
  const u='intent://www.youtube.com/results?search_query='+encodeURIComponent(q)+'#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url='+encodeURIComponent(f)+';end';
  say('YouTube par "'+q+'" laga rahi hoon, main yahin sun rahi hoon.','khush');
+ if(window.PrishaNative&&PrishaNative.youtube){PrishaNative.youtube(q);
+  c.replaceChildren(h('div',{cls:'gl card'},h('b',{},'▶ YouTube app me chala rahi hoon'),h('p',{},q),h('div',{cls:'row'},h('a',{cls:'b on',href:u,target:'_blank',rel:'noopener',style:'text-align:center;text-decoration:none',textContent:'▶ YouTube ↗'}),h('button',{cls:'b',type:'button',textContent:'✕ Band',on:{click:()=>c.replaceChildren()}}))));
+  return}
  if(window.PrishaNative&&PrishaNative.open)PrishaNative.open(u,'YouTube');
- const c=$('card');
  c.replaceChildren(h('div',{cls:'gl card'},h('b',{},'▶ YouTube par dhoondh rahi hoon…'),h('p',{},q)));
  log.append(h('a',{cls:'m lk',href:u,target:'_blank',rel:'noopener',textContent:'▶ YouTube: '+q+' ↗'}));
  log.scrollTop=log.scrollHeight;
@@ -1046,7 +1252,7 @@ function setAlarm(hr,mi,t){if(!(hr>=0&&hr<=23&&mi>=0&&mi<=59))return;const hm=St
  log.append(h('a',{cls:'m lk',href:u,textContent:'⏰ Alarm '+hm+' – Clock app kholo ↗'}));log.scrollTop=log.scrollHeight;if(window.top===window)location.href=u}
 // tool sheets
 const tool=(title,desc,ph,mk,extra)=>()=>{const ta=h('textarea',{rows:5,placeholder:ph}),out=h('div',{cls:'m',style:'white-space:pre-wrap;max-width:100%'}),go=h('button',{cls:'b on',textContent:'Run'});
- go.onclick=async()=>{const v=ta.value.trim();if(!v)return;out.textContent='Bata rahi hoon…';try{out.textContent=await aiOnce(mk(v))}catch(e){out.textContent='Dikkat: '+((e&&(e.detail||e.error||e.message))||'pata nahi')}};
+ go.onclick=async()=>{const v=ta.value.trim();if(!v)return;out.textContent='Bata rahi hoon…';try{out.textContent=await aiOnce(mk(v))}catch(e){out.textContent='Dikkat: '+errText(e)}};
  return[h('h3',{},title),h('p',{},desc),...(extra?extra():[]),ta,go,out,h('button',{cls:'b',textContent:'📋 Copy',on:{click:()=>navigator.clipboard&&navigator.clipboard.writeText(out.textContent)}})]};
 let TL='Hindi';const gl=(t,u)=>h('a',{cls:'lk',href:u,target:'_blank',rel:'noopener',textContent:t+' ↗'});
 Object.assign(SH,{
@@ -1056,38 +1262,53 @@ Object.assign(SH,{
  yts:tool('YouTube Summarizer','Video ka transcript ya text paste karo. (Sirf link se transcript lena abhi configure nahi hai.)','Transcript / text yahan paste karo…',v=>'Summarize this YouTube video transcript/text in clear bullet points with key takeaways. If the input is only a URL, say you cannot fetch it and ask the user to paste the transcript.\n'+v),
  tools:()=>[h('h3',{},'Smart Tools'),h('div',{cls:'grid'},[h('button',{cls:'b',textContent:'⏰ Reminder',on:{click:()=>{const m=+prompt('Kitne minute baad? (1-1440)','10');if(m>=1&&m<=1440)setReminder(m,prompt('Kis baare mein?','')||'')}}}),h('button',{cls:'b',textContent:'⏰ Alarm',on:{click:()=>{const v=(prompt('Alarm time (HH:MM, 24 ghanta)','07:00')||'').match(/^(\d{1,2}):(\d{2})$/);if(v)setAlarm(+v[1],+v[2],prompt('Label?','')||'')}}}),h('button',{cls:'b',textContent:'📱 Open Apps',on:{click:()=>openSheet('apps')}}),h('button',{cls:'b',textContent:'📝 Summarize',on:{click:()=>openSheet('yts')}}),h('button',{cls:'b',textContent:'📚 Study tips',on:{click:()=>{$('sheet').hidden=true;ask('Mujhe 3 study tips do')}}}),h('button',{cls:'b',textContent:'📞 Call / Message',on:{click:()=>{$('sheet').hidden=true;showCard({type:'draft_message',text:''});show('chat')}}})]),h('p',{},'Reminder tab tak chalta hai jab tak page khula ho. Alarm Clock app kholta hai; set hua ya nahi wo Clock app mein dikhega.')],
  news:()=>[h('h3',{},'News Update'),h('p',{},'⚙ Configuration required: News API abhi connect nahi hai, isliye app ke andar live headlines nahi aate.'),gl('Google News India (Hindi)','https://news.google.com/?hl=hi&gl=IN&ceid=IN:hi'),gl('Google News India (English)','https://news.google.com/?hl=en-IN&gl=IN&ceid=IN:en')],
- more:()=>[h('h3',{},'More Tools'),h('div',{cls:'grid'},[['🧠 Memory','mem'],['🎨 Themes','theme'],['✧ Personality','personality'],['📱 Phone control','phone'],['📲 Apps','apps'],['🔊 Voice','voice'],['🎬 Video Studio','video']].map(([t,k])=>h('button',{cls:'b',textContent:t,on:{click:()=>openSheet(k)}})))],
- premium:()=>[h('h3',{},'PRISHA Plans & Subscription'),h('div',{cls:'x-card gl'+(cfg.owner?' own':'')},h('b',{},cfg.owner?'👑 Owner Mode Active':'Current Plan: '+(S.get('pk','')?'Monthly Pro (License Key)':'Free Trial ('+S.get('pu',0)+'/'+LIM+' msgs)')),h('small',{},cfg.owner?'Tumhare liye unlimited access (free forever).':'Users ke liye Monthly Plan: ₹199/month · Unlimited Chat & Natural Voice')),h('p',{},'⚙ Online payment gateway (Razorpay/Play Billing) app launch par connect hoga. Abhi users ko License Key de sakte ho:'),h('label',{},'License key  ',h('input',{value:S.get('pk',''),placeholder:'PRISHA-XXXX',on:{change:e=>{S.set('pk',e.target.value.trim());render()}}}))],
+ v2t:()=>{const i=h('input',{placeholder:'YouTube link ya video ID',autocomplete:'off'}),out=h('div',{cls:'gl card'},h('p',{},'Link daal kar "Text nikalo" dabao.')),btn=h('button',{cls:'b on',textContent:'Text nikalo'});
+  btn.onclick=async()=>{const url=i.value.trim();if(!url)return;out.replaceChildren(h('p',{},'Transcript nikala ja raha hai…'));
+   try{const r=await fetch(API,{method:'POST',headers:J,body:JSON.stringify({action:'transcript',url})});const d=await r.json();if(!r.ok)throw d;
+    const txt=d.text||'';out.replaceChildren(h('b',{},d.title||'Video'),h('p',{style:'white-space:pre-wrap;max-height:300px;overflow:auto;font-size:12.5px'},txt),h('div',{cls:'row'},h('button',{cls:'b on',textContent:'🎬 Is text se Video banao',on:{click:()=>{const parts=txt.split(/(?<=[.!?।])\s+|\s+/).reduce((acc,w)=>{const last=acc[acc.length-1]||'';if(!last||((last+' '+w).length<=38&&last.split(/\s+/).length<7)){if(last)acc[acc.length-1]=last+' '+w;else acc.push(w)}else acc.push(w);return acc},[]).slice(0,12);window.__v2tDraft=parts.join('\n');openSheet('video')}}}),h('button',{cls:'b',textContent:'Copy',on:{click:()=>{try{navigator.clipboard.writeText(txt)}catch(e){}}}}),h('button',{cls:'b',textContent:'Download .txt',on:{click:()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='prisha-video-text.txt';a.click()}catch(e){}}}})));
+   }catch(e){out.replaceChildren(h('p',{},'Nahi mila: '+((e&&(e.detail||e.error))||'error')))};};
+  return[h('h3',{},'Video → Text'),h('p',{},'YouTube video ka poora text (captions) nikaal kar copy ya download karo.'),i,btn,out]},
+ callui:()=>{try{openCall()}catch(e){};try{$('sheet').hidden=true}catch(e){};return[]},
+ more:()=>[h('h3',{},'More Tools'),h('div',{cls:'grid'},[['🧠 Memory','mem'],['🎨 Themes','theme'],['✧ Personality','personality'],['📱 Phone control','phone'],['📲 Apps','apps'],['🔊 Voice','voice'],['🎬 Video Studio','video'],['📝 Video → Text','v2t'],['📱 Prisha Call','callui']].map(([t,k])=>h('button',{cls:'b',textContent:t,on:{click:()=>openSheet(k)}})))],
+ premium:()=>{const _t=trialInfo();return[
+ h('h3',{},'PRISHA Plans & Pricing'),
+ h('div',{cls:'x-card gl'+(cfg.owner?' own':'')},h('b',{},cfg.owner?'👑 Owner Mode Active':S.get('pk','')?'✨ Active (License Key)':'🎁 7-Day Free Trial ('+_t.left+' din bache · '+_t.usedDay+'/'+DAILY_LIM+' aaj)'),h('small',{},cfg.owner?'Tumhare liye unlimited access (free forever).':'Telegram Launch Special — Pehle 5 logon ke liye bilkul FREE!')),
+ h('div',{cls:'card gl',style:'border-color:rgba(255,193,61,.6)'},h('b',{},'🔥 Founding 5 VIP — FREE'),h('p',{},'Sirf pehle 5 Telegram members ko 7 din poora Pro Mode FREE (Natural Voice + Video Studio). License key DM se milegi.')),
+ h('div',{cls:'card gl'},h('b',{},'⭐ Standard Plan — ₹199/month'),h('p',{},'Unlimited Chat · Girlfriend + Jarvis Mode · Apps & Reels Control · Video → Text')),
+ h('div',{cls:'card gl',style:'border-color:var(--ac)'},h('b',{},'👑 Pro Mode — ₹599/month'),h('p',{},'Sab kuch ₹199 wala + Natural Gemini Girlfriend Voice (Leda) · Multi-Font Video Studio · Priority Fast AI')),
+ h('p',{},'⚙ Online payment (Razorpay / Play Billing) launch par connect hoga. Abhi apni License Key yahan daalo:'),
+ h('label',{},'License key  ',h('input',{value:S.get('pk',''),placeholder:'PRISHA-VIP01',on:{change:e=>{S.set('pk',e.target.value.trim());render()}}}))]},
  help:()=>[h('h3',{},'Help & Support'),h('p',{},'• Mic ya awaaz na chale: Chrome mein kholo, mic permission allow karo, phone mein Hindi text-to-speech install karo.'),h('p',{},'• AI jawab na aaye: Settings → Add API Key → Connect API se test karo.'),h('p',{},'• Jarvis limits: YouTube ka "Skip Ads" apne aap dabana aur call aane par "uthao ya nahi" poochna website se nahi ho sakta; iske liye Android native app + permissions chahiye. PRISHA ads bypass nahi karti.'),h('p',{},'Support contact abhi configure nahi hai.')],
  ownerlogin:()=>{const i=h('input',{type:'password',placeholder:'Owner passphrase',autocomplete:'off'}),o=h('p',{},'');return[h('h3',{},'Owner login'),h('p',{},'Passphrase server par verify hota hai (Vercel env var). Browser mein save nahi hota.'),i,h('button',{cls:'b on',textContent:'Login',on:{click:async()=>{o.textContent='Check ho raha hai…';try{const r=await fetch(OWN,{method:'POST',headers:J,body:JSON.stringify({passphrase:i.value})}),j=await r.json();i.value='';if(r.ok&&j.owner){cfg.owner=true;render();$('sheet').hidden=true}else o.textContent=r.status===401?'Galat passphrase':(j.detail||j.error||'Error')}catch(e){o.textContent='Server tak pahunch nahi paaye'}}}}),o]},
- about:()=>[h('div',{style:'text-align:center;padding:8px 0 12px'},h('div',{style:'font-size:30px;font-weight:850;letter-spacing:3px'},'PRISHA ',h('span',{style:'color:#b56aff'},'AI')),h('small',{},'YOUR PERSONAL AI ASSISTANT'),h('p',{style:'margin-top:12px'},'Made with ❤️ in India 🇮🇳')),h('div',{cls:'card gl'},h('b',{},'PRISHA · AI nahi, ek Girlfriend hai'),h('p',{},'Companion, Jarvis aur GPT mode wala voice-first AI assistant. Hindi, Hinglish aur English.')),h('h3',{},'FOUNDERS'),h('div',{cls:'rw'},h('img',{src:'assets/founder.jpg',alt:'Ranvir Sah',style:'width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid var(--ac);box-shadow:0 0 12px color-mix(in srgb,var(--ac) 55%,transparent);flex:0 0 50px'}),h('span',{},h('b',{},'Ranvir Sah'),h('br'),h('small',{},'Founder'))),h('div',{cls:'rw'},h('img',{src:'assets/cofounder.jpg',alt:'Pinku Gupta',style:'width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid var(--ac);box-shadow:0 0 12px color-mix(in srgb,var(--ac) 55%,transparent);flex:0 0 50px'}),h('span',{},h('b',{},'Pinku Gupta'),h('br'),h('small',{},'Co-Founder'))),h('button',{cls:'b',textContent:'Privacy & data details',on:{click:()=>openSheet('privacy')}})],
+ about:()=>[h('div',{style:'text-align:center;padding:8px 0 12px'},h('div',{style:'font-size:30px;font-weight:850;letter-spacing:3px'},'PRISHA ',h('span',{style:'color:#b56aff'},'AI')),h('small',{},'AI nahi, ek Girlfriend hai'),h('p',{style:'margin-top:12px'},'Made with ❤️ in India 🇮🇳')),h('div',{cls:'card gl'},h('b',{},'PRISHA · AI nahi, ek Girlfriend hai'),h('p',{},'Companion, Jarvis aur GPT mode wala voice-first AI assistant. Hindi, Hinglish aur English.')),h('h3',{},'FOUNDERS'),h('div',{cls:'rw'},h('img',{src:'assets/founder.jpg',alt:'Ranvir Sah',style:'width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid var(--ac);box-shadow:0 0 12px color-mix(in srgb,var(--ac) 55%,transparent);flex:0 0 50px'}),h('span',{},h('b',{},'Ranvir Sah'),h('br'),h('small',{},'Founder'))),h('div',{cls:'rw'},h('img',{src:'assets/cofounder.jpg',alt:'Pinku Gupta',style:'width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid var(--ac);box-shadow:0 0 12px color-mix(in srgb,var(--ac) 55%,transparent);flex:0 0 50px'}),h('span',{},h('b',{},'Pinku Gupta'),h('br'),h('small',{},'Co-Founder'))),h('button',{cls:'b',textContent:'Privacy & data details',on:{click:()=>openSheet('privacy')}})],
  privacy:()=>[h('h3',{},'Privacy & Security'),h('p',{},'• Tumhari baatein aur memory AI jawab ke liye Vercel function se tumhare chune hue provider (Claude, Gemini, Groq ya Sarvam) ko jaati hain.'),h('p',{},'• Hum awaaz record ya save nahi karte; bolna browser ki speech recognition (Chrome/Google) sunti hai.'),h('p',{},'• Profile, memory, chat history aur theme is phone ke localStorage mein hain. Tumhari API key sirf is tab ke session mein rehti hai.'),h('p',{},'• Mic sirf button ya Voice screen kholne par chalta hai.'),h('p',{},'PRISHA ek AI hai, insaan nahi.'),h('button',{cls:'b',textContent:'Saara local data delete karo',on:{click:()=>{if(confirm('Is phone se PRISHA ka saara data delete karein?')){try{Object.keys(localStorage).filter(k=>k.startsWith('p_')).forEach(k=>localStorage.removeItem(k));sessionStorage.clear()}catch(e){}location.reload()}}}})]
 });
 delete SH.set;delete SH.conn;
 // ---- Video Studio: text -> typography video (canvas + MediaRecorder) ----
 const VST={poster:{n:'Brand poster',bg:['#fbf1e4','#f7dcc8'],fg:'#1a1a1a',ac:'#d11f2e',w:'800'},neon:{n:'Neon',bg:['#0b0620','#26104d'],fg:'#ffffff',ac:'#ff4dcc',w:'800'},gold:{n:'Gold on black',bg:['#0a0a0a','#1c1608'],fg:'#f6ecd0',ac:'#ffc23d',w:'700'},mini:{n:'Minimal',bg:['#ffffff','#eef0f4'],fg:'#101828',ac:'#6d28d9',w:'700'}};
 const VSZ={reels:[720,1280,'Reels 9:16'],square:[720,720,'Square 1:1'],yt:[1280,720,'YouTube 16:9']};
+const VSF={modern:{n:'Modern',f:'"Poppins","Noto Sans Devanagari",system-ui,sans-serif'},devanagari:{n:'Hindi Clean',f:'"Noto Sans Devanagari",system-ui,sans-serif'},kalam:{n:'Handwriting',f:'"Kalam","Noto Sans Devanagari",cursive'},serif:{n:'Royal Serif',f:'"Playfair Display",Georgia,serif'},oswald:{n:'Bold Poster',f:'"Oswald",Impact,sans-serif'},mono:{n:'Typewriter',f:'ui-monospace,SFMono-Regular,Menlo,monospace'}};
 function vsWrap(x,txt,maxW){const ws=txt.split(/\s+/).filter(Boolean),L=[];let cur='';for(const w of ws){const t=cur?cur+' '+w:w;if(x.measureText(t).width>maxW&&cur){L.push(cur);cur=w}else cur=t}if(cur)L.push(cur);return L}
-function vsFrame(x,W,H,S,sc,per,t,mark){
+function vsFrame(x,W,H,S,sc,per,t,mark,fontKey){
  const i=Math.min(sc.length-1,Math.floor(t/per)),u=t-i*per,g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,S.bg[0]);g.addColorStop(1,S.bg[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
  const gl=x.createRadialGradient(W*(.3+.4*Math.sin(t*.6)),H*.35,0,W*.5,H*.4,W*.9);gl.addColorStop(0,S.ac+'33');gl.addColorStop(1,S.ac+'00');x.fillStyle=gl;x.fillRect(0,0,W,H);
- const txt=sc[i],fs=Math.round(Math.min(W,H)*(W>H?.1:.095));x.font=S.w+' '+fs+'px "Noto Sans Devanagari",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
+ const txt=sc[i],fs=Math.round(Math.min(W,H)*(W>H?.1:.095)),ff=(VSF[fontKey]||VSF.modern).f;x.font=S.w+' '+fs+'px '+ff;x.textAlign='center';x.textBaseline='middle';
  const lines=vsWrap(x,txt,W*.82),lh=fs*1.25,y0=H/2-(lines.length-1)*lh/2,big=txt.split(/\s+/).filter(Boolean).reduce((a,b)=>b.length>a.length?b:a,'');let k=0;
  lines.forEach((ln,li)=>{const ws=ln.split(' '),sp=x.measureText(' ').width,tw=ws.reduce((a,w)=>a+x.measureText(w).width,0)+sp*(ws.length-1);let px=W/2-tw/2;
   ws.forEach(w=>{const wd=x.measureText(w).width,p=Math.max(0,Math.min(1,(u-k*.22)/.35)),e=1-Math.pow(1-p,3);k++;
    x.save();x.globalAlpha=e;x.translate(px+wd/2,y0+li*lh+(1-e)*fs*.4);x.scale(.8+.2*e,.8+.2*e);x.fillStyle=w===big?S.ac:S.fg;x.fillText(w,0,0);x.restore();px+=wd+sp})});
  x.globalAlpha=1;x.fillStyle=S.ac;x.fillRect(0,H-8,W*Math.min(1,t/(sc.length*per)),8);
  if(mark){x.font='700 '+Math.round(fs*.32)+'px system-ui,sans-serif';x.textAlign='right';x.fillStyle=S.fg+'aa';x.fillText(mark,W-24,H-34)}}
-SH.video=()=>{let size='reels',style='poster',per=2.5,music=null,rec=null,raf=0;
- const ta=h('textarea',{rows:5,maxLength:600,placeholder:'Ek line likho. Har nayi line ek scene banegi.\nJaise:\nEk line likhi\nAur wo video ban gayi'}),topic=h('input',{placeholder:'Topic (AI se script banwane ke liye)',maxLength:80}),
+SH.video=()=>{let size='reels',style='poster',font='modern',per=2.5,music=null,rec=null,raf=0;const preText=window.__v2tDraft||'';window.__v2tDraft='';
+ const ta=h('textarea',{rows:5,maxLength:600,value:preText,placeholder:'Ek line likho. Har nayi line ek scene banegi.\nJaise:\nEk line likhi\nAur wo video ban gayi'}),topic=h('input',{placeholder:'Topic (AI se script banwane ke liye)',maxLength:80}),
   cv=h('canvas',{width:720,height:1280,style:'width:100%;max-width:300px;margin:auto;border-radius:18px;border:1px solid #ffffff22;display:block'}),msg=h('p',{},''),prog=h('p',{},''),out=h('div',{}),
   lab=h('label',{},'Har scene: '+per+'s'),wm=h('input',{type:'checkbox',checked:true,style:'width:auto'});
  const scenes=()=>{const s=ta.value.split(/\n+/).map(v=>v.trim()).filter(Boolean).slice(0,12);return s.length?s:['Ek line likho','Aur wo video ban jaye']};
- function draw0(){const[W,H]=VSZ[size];cv.width=W;cv.height=H;cv.style.maxWidth=W>H?'100%':'300px';vsFrame(cv.getContext('2d'),W,H,VST[style],scenes(),per,Math.min(per*.9,1.4),'PRISHA')}
+ function draw0(){const[W,H]=VSZ[size];cv.width=W;cv.height=H;cv.style.maxWidth=W>H?'100%':'300px';vsFrame(cv.getContext('2d'),W,H,VST[style],scenes(),per,Math.min(per*.9,1.4),'PRISHA',font)}
  const chips=(o,get,set)=>h('div',{cls:'row'},Object.entries(o).map(([k,v])=>h('button',{cls:'b'+(get()===k?' on':''),textContent:v[2]||v.n,on:{click:e=>{set(k);e.target.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===e.target));draw0()}}})));
  const sl=h('input',{type:'range',min:1.5,max:5,step:.5,value:per,on:{input:e=>{per=+e.target.value;lab.textContent='Har scene: '+per+'s';draw0()}}}),
   mf=h('input',{type:'file',accept:'audio/*',on:{change:e=>{music=e.target.files[0]||null}}}),
-  ai=h('button',{cls:'b',textContent:'✨ AI se script banao',on:{click:async()=>{const t=topic.value.trim();if(!t){msg.textContent='Pehle topic likho';return}msg.textContent='Script ban rahi hai…';try{const r=await aiOnce('Write 5 short punchy lines (max 8 words each) in simple Hinglish (Roman Hindi) for a motivational typography reel about: '+t+'. Output only the lines, one per line, no numbering.');ta.value=r.replace(/^[\s\d.\-*•]+/gm,'').trim();msg.textContent='';draw0()}catch(e){msg.textContent='Dikkat: '+((e&&(e.detail||e.error||e.message))||'pata nahi')}}}}),
+  ai=h('button',{cls:'b',textContent:'✨ AI se script banao',on:{click:async()=>{const t=topic.value.trim();if(!t){msg.textContent='Pehle topic likho';return}msg.textContent='Script ban rahi hai…';try{const r=await aiOnce('Write 5 short punchy lines (max 8 words each) in simple Hinglish (Roman Hindi) for a motivational typography reel about: '+t+'. Output only the lines, one per line, no numbering.');ta.value=r.replace(/^[\s\d.\-*•]+/gm,'').trim();msg.textContent='';draw0()}catch(e){msg.textContent='Dikkat: '+errText(e)}}}}),
   btn=h('button',{cls:'b on',textContent:'🎬 Video banao'});
  btn.onclick=async()=>{if(rec)return;if(!window.MediaRecorder||!cv.captureStream){msg.textContent='Is browser mein video export nahi chalta. Chrome use karo.';return}
   msg.textContent='';const sc=scenes(),total=sc.length*per,x=cv.getContext('2d'),W=cv.width,H=cv.height,S=VST[style],mk=wm.checked?'PRISHA':'',stream=cv.captureStream(30);let ac=null,src=null;
@@ -1097,9 +1318,9 @@ SH.video=()=>{let size='reels',style='poster',per=2.5,music=null,rec=null,raf=0;
   rec.onstop=()=>{cancelAnimationFrame(raf);const ty=rec.mimeType||mt||'video/webm',ext=ty.includes('mp4')?'mp4':'webm',url=URL.createObjectURL(new Blob(chunks,{type:ty}));rec=null;btn.disabled=false;prog.textContent='';
    out.replaceChildren(h('video',{src:url,controls:true,playsInline:true,style:'width:100%;max-width:300px;margin:auto;display:block;border-radius:14px'}),h('a',{cls:'lk',href:url,download:'prisha-video-'+Date.now()+'.'+ext,textContent:'⬇ Download ('+ext+')'}))};
   btn.disabled=true;out.replaceChildren();rec.start(200);if(src)src.start();const t0=performance.now();
-  (function loop(){const t=(performance.now()-t0)/1000;vsFrame(x,W,H,S,sc,per,Math.min(t,total-.01),mk);prog.textContent='Ban rahi hai… '+Math.min(100,Math.round(100*t/total))+'%';if(t<total+.4)raf=requestAnimationFrame(loop);else{rec.stop();if(ac)ac.close()}})()};
+  (function loop(){const t=(performance.now()-t0)/1000;vsFrame(x,W,H,S,sc,per,Math.min(t,total-.01),mk,font);prog.textContent='Ban rahi hai… '+Math.min(100,Math.round(100*t/total))+'%';if(t<total+.4)raf=requestAnimationFrame(loop);else{rec.stop();if(ac)ac.close()}})()};
  setTimeout(draw0,0);
- return[h('h3',{},'🎬 Video Studio'),h('p',{},'Text likho, style chuno, typography video banao. Music aapki apni file hoti hai; copyright ka dhyan rakho.'),topic,ai,ta,h('label',{},'Size'),chips(VSZ,()=>size,k=>size=k),h('label',{},'Style'),chips(VST,()=>style,k=>style=k),lab,sl,h('label',{},'Music (optional)  ',mf),h('label',{},wm,' Watermark “PRISHA”'),cv,btn,prog,msg,out]};
+ return[h('h3',{},'🎬 Video Studio'),h('p',{},'Text likho, style chuno, typography video banao. Music aapki apni file hoti hai; copyright ka dhyan rakho.'),topic,ai,ta,h('label',{},'Size'),chips(VSZ,()=>size,k=>size=k),h('label',{},'Style'),chips(VST,()=>style,k=>style=k),h('label',{},'Font'),chips(VSF,()=>font,k=>font=k),lab,sl,h('label',{},'Music (optional)  ',mf),h('label',{},wm,' Watermark “PRISHA”'),cv,btn,prog,msg,out]};
 
 // ---- Wiring ----
 $('x').onclick=()=>$('sheet').hidden=true;
@@ -1108,7 +1329,7 @@ document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>['chat','voice'
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{cfg.mode=b.dataset.m;S.set('mode',cfg.mode);greeted=false;render();st.textContent='Mode: '+b.textContent.trim()});
 $('hey').onclick=()=>on&&wake?stopAll():listen(true,false);
-$('tap').onclick=()=>on&&!wake?stopAll():listen(false,true);
+$('tap').onclick=()=>on&&!wake?stopAll():listen(false,false);
 $('stop').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}if(au){au.pause();au=null}stopAll()};
 $('f').onsubmit=e=>{e.preventDefault();unlockTTS();const v=$('t').value.trim();$('t').value='';ask(v)};
 addEventListener('online',render);addEventListener('offline',render);
@@ -1168,4 +1389,21 @@ $('hf-home').onclick=()=>{if(on&&hfKeep){hfKeep=false;stopAll()}else{hfKeep=true
 $('orb').onclick=()=>{if(on){hfKeep=false;stopAll()}else{hfKeep=true;listen(false,false)}};
 syncHF();
 
-</script></body></html>
+</script>
+<div id="callscr" hidden style="position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 30%,#1b0b33,#06030d 70%);display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:28px 20px 36px;font-family:inherit">
+  <div style="width:100%;display:flex;justify-content:space-between;align-items:center">
+    <span style="font-size:22px;color:#fff;font-weight:600">Prisha</span>
+    <button id="callmin2" style="background:#1d1230;color:#c9b8e6;border:1px solid #3a2a55;border-radius:50%;width:42px;height:42px;font-size:18px">⌄</button>
+  </div>
+  <img id="callorb" src="assets/orb-earth.png" alt="" style="width:min(62vw,260px);border-radius:50%;box-shadow:0 0 60px #a855f7aa">
+  <div style="text-align:center">
+    <div id="callstate" style="font-size:22px;color:#fff;margin-bottom:8px">Prisha sun rahi hai…</div>
+    <div style="font-size:12.5px;color:#9b8fb8">Screen band na karo — tab tak sunti rahegi</div>
+  </div>
+  <div style="display:flex;gap:26px;align-items:flex-start">
+    <div style="text-align:center"><button id="callmute" style="background:#1d1230;border:1px solid #3a2a55;border-radius:50%;width:64px;height:64px;font-size:22px;color:#fff">🎙</button><div style="font-size:11px;color:#9b8fb8;margin-top:6px">Mute</div></div>
+    <div style="text-align:center"><button id="callend" style="background:#e5484d;border:none;border-radius:50%;width:74px;height:74px;font-size:24px;color:#fff">✕</button><div style="font-size:11px;color:#9b8fb8;margin-top:6px">End</div></div>
+    <div style="text-align:center"><button id="callmin" style="background:#1d1230;border:1px solid #3a2a55;border-radius:50%;width:64px;height:64px;font-size:22px;color:#fff">⌄</button><div style="font-size:11px;color:#9b8fb8;margin-top:6px">Minimize</div></div>
+  </div>
+</div>
+</body></html>
